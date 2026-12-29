@@ -23,7 +23,7 @@ export function isExplicitAffirmative(
   intent: 'booking' | 'cancel',
 ): boolean {
   const trimmed = userMessage.trim();
-  if (trimmed.length === 0) {
+  if (trimmed.length === 0 || trimmed.endsWith('?')) {
     return false;
   }
 

@@ -1,102 +1,129 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Sparkles, Train, Zap } from 'lucide-react';
-import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowRight, Sparkles } from 'lucide-react';
+import { bookingApi } from '../api/booking.api';
+import { SearchForm } from '../components/search/SearchForm';
+import { StatusBadge } from '../components/ui';
+import { useAssistantStore } from '../store/assistant.store';
+import { useAuthStore } from '../store/auth.store';
 import { useSearchStore } from '../store/search.store';
+import { useUiStore } from '../store/ui.store';
+import { BOOKING_STATUS_META } from '../utils/constants';
+import { formatCurrency, formatDate } from '../utils/format';
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { from, to, date, setSearchParams } = useSearchStore();
-  const [fromInput, setFromInput] = useState(from || 'NDLS');
-  const [toInput, setToInput] = useState(to || 'CNB');
-  const [dateInput, setDateInput] = useState(date);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const storeFrom = useSearchStore((s) => s.from);
+  const storeTo = useSearchStore((s) => s.to);
+  const storeDate = useSearchStore((s) => s.date);
+  const setSearchParams = useSearchStore((s) => s.setSearchParams);
+  const openAssistantDrawer = useUiStore((s) => s.openAssistantDrawer);
+  const sendMessage = useAssistantStore((s) => s.sendMessage);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSearchParams(fromInput.trim(), toInput.trim(), dateInput);
+  const recentQuery = useQuery({
+    queryKey: ['recentBookings'],
+    queryFn: () => bookingApi.listBookings({ page: 1, limit: 3 }),
+    enabled: isAuthenticated,
+  });
+
+  const handleSearch = ({ from, to, date }: { from: string; to: string; date: string }) => {
+    setSearchParams(from, to, date);
     navigate(
-      `/search?from=${encodeURIComponent(fromInput.trim())}&to=${encodeURIComponent(toInput.trim())}&date=${encodeURIComponent(dateInput)}`,
+      `/search?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${encodeURIComponent(date)}`,
     );
   };
 
+  const handleAskSuggestion = () => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    openAssistantDrawer();
+    void sendMessage('Lower berth from Delhi to Kanpur tomorrow');
+  };
+
+  const recentBookings = recentQuery.data?.bookings ?? [];
+
   return (
-    <div className="space-y-12 py-4">
-      <section className="rounded-3xl bg-gradient-to-br from-primary-900 via-primary-800 to-primary-700 px-6 py-12 text-white shadow-lg sm:px-12">
-        <div className="max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-accent-300">
-            <Sparkles className="h-3.5 w-3.5" />
-            AI-powered segment-aware railway booking
-          </div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
-            Book Indian Railways faster with <span className="text-accent-400">Rail Genie</span>
-          </h1>
-          <p className="text-sm text-primary-100 sm:text-base">
-            Search with typo-tolerant station lookup, check live segment-level berth availability,
-            or chat naturally in English & Hinglish with guaranteed preview-before-book safety.
-          </p>
-        </div>
+    <div className="mx-auto flex max-w-4xl flex-col gap-8 py-12 sm:py-20">
+      <div className="space-y-2">
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-[#0B1220] sm:text-5xl">
+          Where to?
+        </h1>
+      </div>
 
-        <form
-          onSubmit={handleSearch}
-          className="mt-8 grid gap-3 rounded-2xl bg-white p-4 text-gray-900 shadow-md sm:grid-cols-4"
+      <div className="space-y-4">
+        <SearchForm
+          initialFrom={storeFrom}
+          initialTo={storeTo}
+          initialDate={storeDate}
+          onSearch={handleSearch}
+        />
+
+        <button
+          type="button"
+          onClick={handleAskSuggestion}
+          className="group flex w-full items-center justify-between gap-3 rounded-xl border border-[#E3E7ED] bg-white px-4 py-2.5 text-left text-xs transition-colors hover:border-[#C7D2FE] hover:bg-[#EEF2FF]/40 cursor-pointer"
         >
-          <input
-            type="text"
-            value={fromInput}
-            onChange={(e) => setFromInput(e.target.value)}
-            placeholder="From (e.g. Delhi / NDLS)"
-            className="input-field"
-            required
+          <span className="flex min-w-0 items-center gap-2 text-[#475467]">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#4F46E5]" strokeWidth={1.75} />
+            <span className="truncate">
+              Or ask Rail Genie — <span className="text-[#0B1220]">&ldquo;Lower berth from Delhi to Kanpur tomorrow&rdquo;</span>
+            </span>
+          </span>
+          <ArrowRight
+            className="h-3.5 w-3.5 shrink-0 text-[#667085] transition-transform group-hover:translate-x-0.5 group-hover:text-[#4F46E5]"
+            strokeWidth={1.75}
           />
-          <input
-            type="text"
-            value={toInput}
-            onChange={(e) => setToInput(e.target.value)}
-            placeholder="To (e.g. Kanpur / HWH)"
-            className="input-field"
-            required
-          />
-          <input
-            type="date"
-            value={dateInput}
-            onChange={(e) => setDateInput(e.target.value)}
-            className="input-field"
-          />
-          <button type="submit" className="btn-accent w-full">
-            <Train className="h-4 w-4" />
-            Search Trains
-          </button>
-        </form>
-      </section>
+        </button>
+      </div>
 
-      <section className="grid gap-6 sm:grid-cols-3">
-        <div className="card space-y-2">
-          <Zap className="h-6 w-6 text-accent-700" />
-          <h2 className="font-bold text-primary-900">Live Segment Inventory</h2>
-          <p className="text-sm text-gray-600">
-            Zero sync lag — Postgres GiST exclusion constraints guarantee non-overlapping seat holds
-            across partial routes.
-          </p>
-        </div>
-        <div className="card space-y-2">
-          <Sparkles className="h-6 w-6 text-accent-700" />
-          <h2 className="font-bold text-primary-900">English & Hinglish AI</h2>
-          <p className="text-sm text-gray-600">
-            Ask &ldquo;Kal Delhi se Kanpur ek lower berth chahiye&rdquo; and review an itemized
-            confirmation card before holding seats.
-          </p>
-          <Link to="/assistant" className="inline-block text-xs font-semibold text-primary-700 hover:underline">
-            Open AI Assistant →
-          </Link>
-        </div>
-        <div className="card space-y-2">
-          <ShieldCheck className="h-6 w-6 text-accent-700" />
-          <h2 className="font-bold text-primary-900">MCP v2 Ready</h2>
-          <p className="text-sm text-gray-600">
-            Connect Claude.ai, Cursor, or MCP Inspector directly to <code>/mcp</code> with scoped
-            personal access tokens.
-          </p>
-        </div>
-      </section>
+      {isAuthenticated && recentBookings.length > 0 && (
+        <section className="space-y-3 pt-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-medium uppercase tracking-wider text-[#667085]">
+              Recent bookings
+            </h2>
+            <Link
+              to="/bookings"
+              className="text-xs font-medium text-[#1D4ED8] hover:underline underline-offset-2"
+            >
+              View all
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {recentBookings.map((booking) => {
+              const meta = BOOKING_STATUS_META[booking.status] ?? {
+                label: booking.status,
+                tone: 'neutral' as const,
+              };
+              return (
+                <Link
+                  key={booking.id}
+                  to={`/bookings/${booking.id}`}
+                  className="surface-card flex flex-col justify-between gap-3 p-4 transition-colors hover:border-[#CBD2DC]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-medium text-[#0B1220]">
+                      {booking.pnr}
+                    </span>
+                    <StatusBadge tone={meta.tone}>{meta.label}</StatusBadge>
+                  </div>
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-medium text-[#0B1220]">
+                      {booking.fromStation?.code ?? '—'} → {booking.toStation?.code ?? '—'}
+                    </p>
+                    <p className="text-xs text-[#667085] tabular">
+                      {formatDate(booking.departureDate, 'dd MMM')} · {formatCurrency(booking.totalAmount)}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

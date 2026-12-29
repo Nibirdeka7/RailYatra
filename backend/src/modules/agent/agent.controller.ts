@@ -56,9 +56,11 @@ export const streamChat = asyncHandler(async (req, res) => {
   const stopKeepAlive = startSseKeepAlive(res);
 
   const onDisconnect = () => {
-    abortController.abort();
+    if (!res.writableEnded) {
+      abortController.abort();
+    }
   };
-  req.on('close', onDisconnect);
+  res.on('close', onDisconnect);
 
   let mcpSession: Awaited<ReturnType<typeof createAgentMcpSession>> | null = null;
   try {
@@ -105,7 +107,7 @@ export const streamChat = asyncHandler(async (req, res) => {
       writeSseEvent(res, errorEvt.event, errorEvt.data);
     }
   } finally {
-    req.off('close', onDisconnect);
+    res.off('close', onDisconnect);
     stopKeepAlive();
     if (mcpSession) {
       await mcpSession.close().catch(() => undefined);
@@ -153,7 +155,7 @@ export const streamBookingEvents = asyncHandler(async (req, res) => {
 
   const stopKeepAlive = startSseKeepAlive(res);
 
-  req.on('close', () => {
+  res.on('close', () => {
     stopKeepAlive();
     unsubscribe();
     if (!res.writableEnded && !res.destroyed) {

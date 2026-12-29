@@ -63,6 +63,15 @@ function createBedrockChatModel(): ChatBedrockConverse {
     );
   }
 
+  // Ensure an empty AWS_BEARER_TOKEN_BEDROCK placeholder does not disable SigV4 signing.
+  if (
+    !env.AWS_BEARER_TOKEN_BEDROCK &&
+    typeof process.env['AWS_BEARER_TOKEN_BEDROCK'] === 'string' &&
+    process.env['AWS_BEARER_TOKEN_BEDROCK'].trim() === ''
+  ) {
+    delete process.env['AWS_BEARER_TOKEN_BEDROCK'];
+  }
+
   const input: ChatBedrockConverseInput = {
     region,
     model,

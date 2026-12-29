@@ -6,6 +6,7 @@ export interface BuildSystemPromptParams {
   now?: Date;
   userContext?: AgentUserContext | null;
   activeConfirmation?: ActiveConfirmationRecord | null;
+  toolStepLimitReached?: boolean;
 }
 
 const IST_DATE_FORMATTER = new Intl.DateTimeFormat('en-CA', {
@@ -38,9 +39,12 @@ export function buildAgentSystemPrompt(params: BuildSystemPromptParams = {}): st
   const now = params.now ?? new Date();
   const { istDate, istTime } = formatIstDateTime(now);
 
+  const tomorrow = IST_DATE_FORMATTER.format(new Date(now.getTime() + 86_400_000));
+  const dayAfter = IST_DATE_FORMATTER.format(new Date(now.getTime() + 2 * 86_400_000));
+
   const sections: string[] = [
     RAIL_GENIE_PERSONA_PROMPT,
-    `Current date and time (IST / Asia/Kolkata): ${istDate} ${istTime} IST.`,
+    `Current date and time (IST / Asia/Kolkata): ${istDate} ${istTime} IST (today/aaj: ${istDate}, tomorrow/kal: ${tomorrow}, day after tomorrow/parso: ${dayAfter}).`,
     BOOKING_RULES_PROMPT,
   ];
 
@@ -51,6 +55,12 @@ export function buildAgentSystemPrompt(params: BuildSystemPromptParams = {}): st
   if (params.activeConfirmation && !params.activeConfirmation.used) {
     sections.push(
       `Active booking preview in this thread: confirmationId=${params.activeConfirmation.confirmationId}, total=INR ${params.activeConfirmation.totalAmount}, expiresAt=${params.activeConfirmation.expiresAt}. Do NOT call create_booking unless the user explicitly confirms.`,
+    );
+  }
+
+  if (params.toolStepLimitReached) {
+    sections.push(
+      'Tool step limit reached for this turn. Do NOT call any more tools. Summarize all results already gathered and answer the user directly.',
     );
   }
 

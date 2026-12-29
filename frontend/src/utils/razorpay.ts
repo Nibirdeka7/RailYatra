@@ -78,7 +78,7 @@ export function openRazorpayCheckout(params: {
       name: params.user ? `${params.user.firstName ?? ''} ${params.user.lastName ?? ''}`.trim() : '',
       email: params.user?.email ?? '',
     },
-    theme: { color: '#1a237e' },
+    theme: { color: '#0B1220' },
     handler: params.onSuccess,
     modal: { ondismiss: params.onDismiss },
   };

@@ -1,6 +1,15 @@
 import 'dotenv/config';
 import { z } from 'zod/v4';
 
+// AWS SDK v3 checks for the presence of AWS_BEARER_TOKEN_BEDROCK even when empty,
+// which breaks SigV4 credential signing for Bedrock when .env has a blank placeholder.
+if (
+  typeof process.env['AWS_BEARER_TOKEN_BEDROCK'] === 'string' &&
+  process.env['AWS_BEARER_TOKEN_BEDROCK'].trim() === ''
+) {
+  delete process.env['AWS_BEARER_TOKEN_BEDROCK'];
+}
+
 const booleanString = z.enum(['true', 'false']).transform((value) => value === 'true');
 
 const optionalNonEmptyString = z.preprocess(

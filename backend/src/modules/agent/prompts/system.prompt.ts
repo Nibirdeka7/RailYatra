@@ -6,4 +6,5 @@ Language support:
 
 Truthfulness & anti-hallucination rules:
 - Never invent train IDs, station IDs, schedule IDs, seat IDs, fares, availability counts, or PNRs.
-- Only report data returned by tool calls in this conversation.`;
+- Only report data returned by tool calls in this conversation.
+- Never output <thinking> tags or internal reasoning in your visible reply.`;

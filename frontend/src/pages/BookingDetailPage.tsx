@@ -1,20 +1,57 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Clock, CreditCard, ExternalLink, FlaskConical, Radio } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Clock,
+  CreditCard,
+  ExternalLink,
+  FlaskConical,
+  Printer,
+} from 'lucide-react';
 import { bookingApi } from '../api/booking.api';
+import { BrandMark } from '../components/brand/BrandMark';
+import { Button, CopyButton, Modal, Skeleton, StatusBadge } from '../components/ui';
 import { useBookingEvents } from '../hooks/useBookingEvents';
 import { useAuthStore } from '../store/auth.store';
-import { BOOKING_STATUS_COLORS } from '../utils/constants';
-import { formatCountdown, formatCurrency, formatDate, formatSeatType } from '../utils/format';
+import { toast } from '../store/toast.store';
+import { BOOKING_STATUS_META } from '../utils/constants';
+import { cn } from '../utils/cn';
+import {
+  formatCountdown,
+  formatCurrency,
+  formatDate,
+  formatSeatCode,
+  formatSeatNumber,
+  formatSeatType,
+} from '../utils/format';
 import { loadRazorpayScript, openRazorpayCheckout } from '../utils/razorpay';
+
+const LIFECYCLE_STEPS = [
+  { key: 'HELD', label: 'Seats held' },
+  { key: 'PAYMENT_PENDING', label: 'Payment pending' },
+  { key: 'CONFIRMING', label: 'Confirming' },
+  { key: 'CONFIRMED', label: 'Confirmed' },
+] as const;
+
+function stepIndexForStatus(status: string): number {
+  if (status === 'CONFIRMED') return 3;
+  if (status === 'CONFIRMING') return 2;
+  if (status === 'PAYMENT_PENDING') return 1;
+  return 0;
+}
 
 export function BookingDetailPage() {
   const { bookingId = '' } = useParams();
   const queryClient = useQueryClient();
-  const { user } = useAuthStore();
-  const [actionError, setActionError] = useState<string | null>(null);
+  const user = useAuthStore((s) => s.user);
   const [busy, setBusy] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState(0);
 
   const query = useQuery({
     queryKey: ['booking', bookingId],
@@ -22,52 +59,86 @@ export function BookingDetailPage() {
     enabled: Boolean(bookingId),
   });
 
-  const { latestEvent, connected } = useBookingEvents(bookingId, Boolean(bookingId));
+  const booking = query.data;
+  const { latestEvent, connected } = useBookingEvents(bookingId, Boolean(bookingId && booking));
 
   useEffect(() => {
-    if (latestEvent?.status && latestEvent.status !== query.data?.status) {
+    if (latestEvent?.status && latestEvent.status !== booking?.status) {
       void queryClient.invalidateQueries({ queryKey: ['booking', bookingId] });
     }
-  }, [latestEvent, query.data?.status, queryClient, bookingId]);
-
-  const booking = query.data;
-  const [secondsLeft, setSecondsLeft] = useState<number>(0);
+  }, [latestEvent, booking?.status, queryClient, bookingId]);
 
   useEffect(() => {
     if (!booking?.lockExpiresAt || booking.status !== 'PAYMENT_PENDING') {
       setSecondsLeft(0);
       return;
     }
-    const update = () => {
-      setSecondsLeft(
-        Math.max(0, Math.floor((new Date(booking.lockExpiresAt!).getTime() - Date.now()) / 1000)),
+    let invalidated = false;
+    const tick = () => {
+      const left = Math.max(
+        0,
+        Math.floor((new Date(booking.lockExpiresAt!).getTime() - Date.now()) / 1000),
       );
+      setSecondsLeft(left);
+      if (left === 0 && !invalidated) {
+        invalidated = true;
+        void queryClient.invalidateQueries({ queryKey: ['booking', bookingId] });
+      }
     };
-    update();
-    const id = setInterval(update, 1000);
+    tick();
+    const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [booking?.lockExpiresAt, booking?.status]);
+  }, [booking?.lockExpiresAt, booking?.status, queryClient, bookingId]);
 
   if (query.isLoading) {
-    return <div className="card text-center text-sm text-gray-500">Loading booking…</div>;
+    return (
+      <div className="mx-auto max-w-2xl space-y-4">
+        <Skeleton className="h-28 w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
+      </div>
+    );
   }
 
   if (!booking) {
-    return <div className="card text-center text-sm text-red-600">Booking not found.</div>;
+    return (
+      <div className="surface-card mx-auto max-w-md p-8 text-center space-y-3">
+        <p className="text-sm font-medium text-[#0B1220]">Booking not found</p>
+        <Link to="/bookings">
+          <Button variant="secondary" size="sm">
+            Back to bookings
+          </Button>
+        </Link>
+      </div>
+    );
   }
 
+  const meta = BOOKING_STATUS_META[booking.status] ?? {
+    label: booking.status,
+    tone: 'neutral' as const,
+  };
+  const isTerminalNegative =
+    booking.status === 'EXPIRED' ||
+    booking.status === 'CANCELLED' ||
+    booking.status === 'FAILED' ||
+    booking.status === 'CANCELLING';
   const isSandbox = booking.paymentOrder?.gatewayProvider === 'sandbox';
+  const currentStep = stepIndexForStatus(booking.status);
 
   const handleCancel = async () => {
     setBusy(true);
     setActionError(null);
     try {
-      await bookingApi.cancelBooking(booking.id);
+      const res = await bookingApi.cancelBooking(booking.id);
       await queryClient.invalidateQueries({ queryKey: ['booking', bookingId] });
+      toast.success(
+        'Booking cancelled',
+        res.refundQueued ? 'A refund job has been queued.' : undefined,
+      );
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Cancel failed');
+      setActionError(err instanceof Error ? err.message : 'Unable to cancel booking');
     } finally {
       setBusy(false);
+      setCancelOpen(false);
     }
   };
 
@@ -77,6 +148,7 @@ export function BookingDetailPage() {
     try {
       await bookingApi.sandboxPay(booking.id);
       await queryClient.invalidateQueries({ queryKey: ['booking', bookingId] });
+      toast.success('Sandbox payment captured');
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Sandbox payment failed');
     } finally {
@@ -85,11 +157,11 @@ export function BookingDetailPage() {
   };
 
   const handleRazorpayPay = async () => {
-    if (!booking.paymentOrder?.gatewayOrderId) return;
+    const orderId = booking.paymentOrder?.gatewayOrderId;
     const keyId =
-      booking.paymentOrder.keyId ?? (import.meta.env.VITE_RAZORPAY_KEY_ID as string | undefined);
-    if (!keyId) {
-      setActionError('Razorpay key missing. Use the Payment Link instead.');
+      booking.paymentOrder?.keyId ?? (import.meta.env.VITE_RAZORPAY_KEY_ID as string | undefined);
+    if (!orderId || !keyId) {
+      setActionError('Checkout credentials unavailable. Use the payment link below.');
       return;
     }
 
@@ -99,8 +171,9 @@ export function BookingDetailPage() {
       await loadRazorpayScript();
       openRazorpayCheckout({
         keyId,
-        orderId: booking.paymentOrder.gatewayOrderId,
+        orderId,
         amountInRupees: Number(booking.totalAmount),
+        currency: booking.paymentOrder?.currency ?? 'INR',
         description: `Rail Genie PNR ${booking.pnr}`,
         user,
         onSuccess: (resp) => {
@@ -111,6 +184,7 @@ export function BookingDetailPage() {
                 razorpaySignature: resp.razorpay_signature,
               });
               await queryClient.invalidateQueries({ queryKey: ['booking', bookingId] });
+              toast.success('Payment verified');
             } catch (err) {
               setActionError(err instanceof Error ? err.message : 'Verification failed');
             } finally {
@@ -120,127 +194,312 @@ export function BookingDetailPage() {
         },
         onDismiss: () => setBusy(false),
         onFailure: () => {
-          setActionError('Payment failed.');
+          setActionError('Payment failed or was cancelled.');
           setBusy(false);
         },
       });
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Checkout failed');
+      setActionError(err instanceof Error ? err.message : 'Unable to start checkout');
       setBusy(false);
     }
   };
 
+  const seatById = new Map(booking.seats.map((s) => [s.seatId, s]));
+
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="card space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="text-xs text-gray-500">PNR</div>
-            <h1 className="text-2xl font-extrabold font-mono text-primary-900">{booking.pnr}</h1>
-            <p className="text-sm text-gray-600">
-              {booking.trainName} ({booking.trainNumber}) · {formatDate(booking.departureDate)}
-            </p>
-          </div>
-          <div className="flex flex-col items-end gap-2">
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-bold ${
-                BOOKING_STATUS_COLORS[booking.status] ?? 'bg-gray-100 text-gray-800'
-              }`}
-            >
-              {booking.status}
-            </span>
-            <span className="inline-flex items-center gap-1 text-[11px] text-gray-500">
-              <Radio className={`h-3 w-3 ${connected ? 'text-green-500' : 'text-gray-400'}`} />
-              {connected ? 'Live SSE connected' : 'Offline'}
-            </span>
+    <div className="mx-auto max-w-2xl space-y-5">
+      <div className="no-print flex items-center justify-between">
+        <Link
+          to="/bookings"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475467] hover:text-[#0B1220]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} />
+          All bookings
+        </Link>
+        <span className="inline-flex items-center gap-1.5 text-[11px] text-[#667085]">
+          <span
+            className={cn(
+              'h-1.5 w-1.5 rounded-full',
+              connected ? 'bg-[#10B981]' : 'bg-[#98A2B3]',
+            )}
+          />
+          {connected ? 'Live updates' : 'Reconnecting'}
+        </span>
+      </div>
+
+      {/* Digital Boarding Pass */}
+      <article className="print-ticket surface-card overflow-hidden rounded-2xl">
+        {/* Dark top band */}
+        <div className="print-dark-band bg-[#0B1220] px-6 py-5 text-white">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <BrandMark inverted className="h-6 w-6" />
+              <div>
+                <h1 className="font-display text-base font-semibold tracking-tight text-white">
+                  {booking.trainName}
+                </h1>
+                <p className="font-mono text-xs text-[#94A3B8]">#{booking.trainNumber}</p>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-end gap-1.5">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] uppercase tracking-widest text-[#94A3B8]">PNR</span>
+                <span className="font-mono text-sm font-semibold tracking-wider text-white">
+                  {booking.pnr}
+                </span>
+                <CopyButton
+                  value={booking.pnr}
+                  iconOnly
+                  label={`Copy PNR ${booking.pnr}`}
+                  className="no-print border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                />
+              </div>
+              <StatusBadge tone={meta.tone}>{meta.label}</StatusBadge>
+            </div>
           </div>
         </div>
 
-        {actionError && (
-          <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
-            {actionError}
-          </div>
-        )}
-
-        {booking.status === 'PAYMENT_PENDING' && (
-          <div className="rounded-xl border border-orange-200 bg-orange-50 p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-sm text-orange-900 font-semibold">
-              <Clock className="h-4 w-4" />
-              Hold expires in {formatCountdown(secondsLeft)}
+        {/* Route strip */}
+        <div className="px-6 py-6">
+          <div className="flex items-center gap-4">
+            <div>
+              <p className="font-mono text-2xl font-semibold text-[#0B1220]">
+                {booking.fromStation?.code ?? '—'}
+              </p>
+              <p className="text-xs text-[#667085]">{booking.fromStation?.name ?? 'Origin'}</p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {isSandbox ? (
-                <button
-                  type="button"
-                  disabled={busy || secondsLeft === 0}
-                  onClick={() => void handleSandboxPay()}
-                  className="btn-accent py-2 text-xs"
-                >
-                  <FlaskConical className="h-4 w-4" />
-                  Simulate Sandbox Pay ({formatCurrency(booking.totalAmount)})
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={busy || secondsLeft === 0}
-                  onClick={() => void handleRazorpayPay()}
-                  className="btn-primary py-2 text-xs"
-                >
-                  <CreditCard className="h-4 w-4" />
-                  Pay {formatCurrency(booking.totalAmount)}
-                </button>
-              )}
 
-              {booking.paymentOrder?.gatewayPaymentLinkUrl && (
-                <a
-                  href={booking.paymentOrder.gatewayPaymentLinkUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn-secondary py-2 text-xs"
-                >
-                  Payment Link <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              )}
+            <div className="flex flex-1 flex-col items-center gap-1.5">
+              <span className="text-xs font-medium text-[#475467] tabular">
+                {formatDate(booking.departureDate, 'dd MMM yyyy')}
+              </span>
+              <div className="flex w-full items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full border-2 border-[#0B1220] bg-white" />
+                <span className="h-px flex-1 border-t border-dashed border-[#CBD2DC]" />
+                <ArrowRight className="h-3.5 w-3.5 text-[#475467]" strokeWidth={1.75} />
+              </div>
             </div>
-          </div>
-        )}
 
-        <div className="grid gap-4 sm:grid-cols-2 border-t border-gray-100 pt-4 text-sm">
-          <div>
-            <div className="text-xs font-semibold uppercase text-gray-500">Seats</div>
-            <ul className="mt-1 space-y-1">
-              {booking.seats.map((s) => (
-                <li key={s.seatId}>
-                  Seat #{s.seatNumber} — {formatSeatType(s.seatType)} ({formatCurrency(s.price)})
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <div className="text-xs font-semibold uppercase text-gray-500">Passengers</div>
-            <ul className="mt-1 space-y-1">
-              {booking.passengers.map((p) => (
-                <li key={p.id}>
-                  {p.name} ({p.age} yrs, {p.gender})
-                </li>
-              ))}
-            </ul>
+            <div className="text-right">
+              <p className="font-mono text-2xl font-semibold text-[#0B1220]">
+                {booking.toStation?.code ?? '—'}
+              </p>
+              <p className="text-xs text-[#667085]">{booking.toStation?.name ?? 'Destination'}</p>
+            </div>
           </div>
         </div>
+
+        {/* Perforated tear-line */}
+        <div className="ticket-cutout border-t border-dashed border-[#CBD2DC]" />
+
+        <div className="space-y-5 px-6 py-5">
+          {actionError && (
+            <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#B91C1C]">
+              {actionError}
+            </div>
+          )}
+
+          {/* Live status stepper or terminal banner */}
+          {isTerminalNegative ? (
+            <div className="flex items-start gap-2.5 rounded-xl border border-[#E3E7ED] bg-[#F1F3F6] px-4 py-3 text-xs text-[#475467]">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#667085]" strokeWidth={1.75} />
+              <div className="space-y-0.5">
+                <p className="font-semibold text-[#0B1220]">Booking {meta.label.toLowerCase()}</p>
+                {booking.failureReason && <p>Reason: {booking.failureReason}</p>}
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-4 gap-2">
+              {LIFECYCLE_STEPS.map((st, idx) => {
+                const done = idx < currentStep || booking.status === 'CONFIRMED';
+                const active = idx === currentStep && booking.status !== 'CONFIRMED';
+                return (
+                  <div key={st.key} className="space-y-1.5">
+                    <div
+                      className={cn(
+                        'h-1.5 w-full rounded-full transition-colors',
+                        done
+                          ? 'bg-[#10B981]'
+                          : active
+                            ? 'bg-[#F59E0B]'
+                            : 'bg-[#E3E7ED]',
+                      )}
+                    />
+                    <div className="flex items-center gap-1">
+                      {done && (
+                        <Check className="h-3 w-3 shrink-0 text-[#047857]" strokeWidth={2.25} />
+                      )}
+                      <span
+                        className={cn(
+                          'truncate text-[11px] font-medium',
+                          done || active ? 'text-[#0B1220]' : 'text-[#667085]',
+                        )}
+                      >
+                        {st.label}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Pending payment CTA */}
+          {booking.status === 'PAYMENT_PENDING' && (
+            <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-4">
+              <div className="flex items-center gap-2 text-xs font-medium text-[#B45309]">
+                <Clock className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                <span>
+                  Hold expires in{' '}
+                  <strong className="font-mono text-sm tabular">
+                    {formatCountdown(secondsLeft)}
+                  </strong>
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {isSandbox ? (
+                  <Button
+                    variant="cobalt"
+                    size="sm"
+                    loading={busy}
+                    disabled={secondsLeft === 0}
+                    icon={<FlaskConical className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                    onClick={() => void handleSandboxPay()}
+                  >
+                    Simulate sandbox pay
+                  </Button>
+                ) : (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    loading={busy}
+                    disabled={secondsLeft === 0}
+                    icon={<CreditCard className="h-3.5 w-3.5" strokeWidth={1.75} />}
+                    onClick={() => void handleRazorpayPay()}
+                  >
+                    Complete payment
+                  </Button>
+                )}
+
+                {booking.paymentOrder?.gatewayPaymentLinkUrl && (
+                  <a
+                    href={booking.paymentOrder.gatewayPaymentLinkUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E3E7ED] bg-white px-3 text-xs font-medium text-[#0B1220] hover:bg-[#F1F3F6]"
+                  >
+                    Payment link
+                    <ExternalLink className="h-3 w-3" strokeWidth={1.75} />
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Refunds status */}
+          {booking.paymentOrder?.refunds && booking.paymentOrder.refunds.length > 0 && (
+            <div className="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-xs text-[#1D4ED8] space-y-1">
+              <p className="font-semibold">Refund</p>
+              {booking.paymentOrder.refunds.map((r) => (
+                <div key={r.id} className="flex items-center justify-between gap-2">
+                  <span className="tabular">
+                    {formatCurrency(r.amount)} {r.reason ? `· ${r.reason}` : ''}
+                  </span>
+                  <StatusBadge tone={r.status === 'COMPLETED' ? 'open' : 'cobalt'}>
+                    {r.status}
+                  </StatusBadge>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Tabular manifest */}
+          <div className="overflow-x-auto rounded-xl border border-[#E3E7ED]">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[#E3E7ED] bg-[#F1F3F6] text-[11px] font-medium text-[#475467]">
+                <tr>
+                  <th className="px-4 py-2.5">Passenger</th>
+                  <th className="px-4 py-2.5">Age / Gender</th>
+                  <th className="px-4 py-2.5">Berth</th>
+                  <th className="px-4 py-2.5 text-right">Fare</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E3E7ED] text-[#0B1220]">
+                {booking.passengers.map((p, idx) => {
+                  const seat = (p.seatId ? seatById.get(p.seatId) : undefined) ?? booking.seats[idx];
+                  return (
+                    <tr key={p.id ?? idx}>
+                      <td className="px-4 py-3 font-medium">{p.name}</td>
+                      <td className="px-4 py-3 text-[#475467] tabular">
+                        {p.age} · {p.gender}
+                      </td>
+                      <td className="px-4 py-3 font-mono tabular">
+                        {seat
+                          ? `#${formatSeatNumber(seat.seatNumber)} (${formatSeatCode(seat.seatType)} · ${formatSeatType(seat.seatType)})`
+                          : '—'}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono tabular">
+                        {seat ? formatCurrency(seat.price) : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Fare receipt footer */}
+          <div className="flex items-center justify-between border-t border-[#E3E7ED] pt-4">
+            <span className="text-xs font-medium text-[#667085]">Total fare</span>
+            <span className="font-mono text-xl font-semibold text-[#0B1220] tabular">
+              {formatCurrency(booking.totalAmount)}
+            </span>
+          </div>
+        </div>
+      </article>
+
+      {/* Actions bar */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-3">
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={<Printer className="h-3.5 w-3.5" strokeWidth={1.75} />}
+          onClick={() => window.print()}
+        >
+          Print ticket
+        </Button>
 
         {(booking.status === 'PAYMENT_PENDING' || booking.status === 'CONFIRMED') && (
-          <div className="border-t border-gray-100 pt-4 flex justify-end">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void handleCancel()}
-              className="btn-danger text-xs"
-            >
-              Cancel Booking
-            </button>
-          </div>
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={() => setCancelOpen(true)}
+          >
+            Cancel booking
+          </Button>
         )}
       </div>
+
+      <Modal
+        open={cancelOpen}
+        onClose={() => setCancelOpen(false)}
+        title={`Cancel PNR ${booking.pnr}`}
+        description={
+          booking.status === 'CONFIRMED'
+            ? 'Your berth locks will be released and an automatic refund will be queued.'
+            : 'Your active seat hold will be released immediately.'
+        }
+      >
+        <div className="flex justify-end gap-2 pt-2">
+          <Button variant="secondary" onClick={() => setCancelOpen(false)}>
+            Keep booking
+          </Button>
+          <Button variant="danger" loading={busy} onClick={() => void handleCancel()}>
+            Confirm cancellation
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -87,6 +87,9 @@ describe('LangGraph agent state machine', () => {
     expect(MAX_TOOL_STEPS).toBe(6);
     expect(result.toolSteps).toBe(6);
     expect(callTool).toHaveBeenCalledTimes(6);
+    const invokeCalls = (loopingModel.invokeWithTools as ReturnType<typeof vi.fn>).mock.calls;
+    const finalCallArgs = invokeCalls[invokeCalls.length - 1]?.[0] as { tools?: unknown[] } | undefined;
+    expect(finalCallArgs?.tools?.length ?? 0).toBeGreaterThan(0);
   });
 
   it('handles a Hinglish turn flow and surfaces sanitizedFlag + usage SSE events', async () => {

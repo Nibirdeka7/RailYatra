@@ -1,29 +1,10 @@
 import { apiClient } from './client';
-import type { UserRole } from '../utils/constants';
-
-export interface UserProfile {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  emailVerified: boolean;
-  role: UserRole;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface McpTokenSummary {
-  id: string;
-  name: string;
-  expiresAt: string | null;
-  lastUsedAt: string | null;
-  revokedAt: string | null;
-  createdAt: string;
-}
-
-export interface CreatedMcpToken extends McpTokenSummary {
-  token: string;
-}
+import type {
+  AuthSessionDto,
+  CreatedMcpToken,
+  McpTokenSummary,
+  UserProfile,
+} from '../types/api';
 
 export const authApi = {
   sendOtp: async (payload: {
@@ -48,9 +29,14 @@ export const authApi = {
   },
 
   login: async (payload: { email: string; password: string }) => {
-    const { data } = await apiClient.post<{
-      data: { accessToken: string; refreshToken: string; user: UserProfile };
-    }>('/users/auth/login', payload);
+    const { data } = await apiClient.post<{ data: AuthSessionDto }>('/users/auth/login', payload);
+    return data.data;
+  },
+
+  googleAuth: async (idToken: string) => {
+    const { data } = await apiClient.post<{ data: AuthSessionDto }>('/users/auth/google-auth', {
+      idToken,
+    });
     return data.data;
   },
 
@@ -69,6 +55,10 @@ export const authApi = {
       payload,
     );
     return data.data.user;
+  },
+
+  deleteProfile: async () => {
+    await apiClient.delete('/users/user/profile');
   },
 
   listMcpTokens: async () => {

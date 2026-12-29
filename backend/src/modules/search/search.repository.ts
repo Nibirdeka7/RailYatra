@@ -41,7 +41,9 @@ export async function fuzzySearchStations(
         CASE WHEN "name" ILIKE ${prefix} OR "city" ILIKE ${prefix} THEN 1.0 ELSE 0.0 END,
         similarity(LOWER("name"), LOWER(${trimmed})),
         similarity(LOWER("city"), LOWER(${trimmed})),
-        similarity(LOWER("code"), LOWER(${trimmed}))
+        similarity(LOWER("code"), LOWER(${trimmed})),
+        word_similarity(LOWER(${trimmed}), LOWER("name")),
+        word_similarity(LOWER(${trimmed}), LOWER("city"))
       )::float8 AS "score"
     FROM "stations"
     WHERE
@@ -52,7 +54,19 @@ export async function fuzzySearchStations(
       OR similarity(LOWER("name"), LOWER(${trimmed})) >= ${minSimilarity}
       OR similarity(LOWER("city"), LOWER(${trimmed})) >= ${minSimilarity}
       OR similarity(LOWER("code"), LOWER(${trimmed})) >= ${minSimilarity}
-    ORDER BY "score" DESC, "name" ASC
+      OR word_similarity(LOWER(${trimmed}), LOWER("name")) >= ${minSimilarity}
+      OR word_similarity(LOWER(${trimmed}), LOWER("city")) >= ${minSimilarity}
+    ORDER BY
+      "score" DESC,
+      GREATEST(
+        strict_word_similarity(LOWER(${trimmed}), LOWER("name")),
+        strict_word_similarity(LOWER(${trimmed}), LOWER("city"))
+      ) DESC,
+      GREATEST(
+        similarity(LOWER("name"), LOWER(${trimmed})),
+        similarity(LOWER("city"), LOWER(${trimmed}))
+      ) DESC,
+      "name" ASC
     LIMIT ${limit}
   `;
 }

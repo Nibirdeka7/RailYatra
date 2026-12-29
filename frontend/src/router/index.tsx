@@ -10,15 +10,17 @@ import { MyBookingsPage } from '../pages/MyBookingsPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { SearchPage } from '../pages/SearchPage';
 import { SeatSelectionPage } from '../pages/SeatSelectionPage';
+import { SettingsPage } from '../pages/SettingsPage';
+import { AdminRoute } from './AdminRoute';
 import { ProtectedRoute } from './ProtectedRoute';
 
 export function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/login" element={<LoginPage />} />
         <Route element={<AppLayout />}>
           <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<LoginPage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route
             path="/seats/:scheduleId"
@@ -53,6 +55,14 @@ export function AppRouter() {
             }
           />
           <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <SettingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/assistant"
             element={
               <ProtectedRoute>
@@ -63,9 +73,9 @@ export function AppRouter() {
           <Route
             path="/admin"
             element={
-              <ProtectedRoute requireAdmin>
+              <AdminRoute>
                 <AdminPage />
-              </ProtectedRoute>
+              </AdminRoute>
             }
           />
           <Route path="*" element={<NotFoundPage />} />

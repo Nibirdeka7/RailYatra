@@ -183,6 +183,7 @@ export async function searchTrains(query: SearchTrainsQuery) {
       ALL_SEAT_TYPES.map((type) => [type, byType[type].available]),
     ) as Record<SeatType, number>;
 
+    const filteredBucket = query.seatType ? byType[query.seatType] : null;
     results.push({
       scheduleId: sched.id,
       trainId: sched.train.id,
@@ -230,8 +231,8 @@ export async function searchTrains(query: SearchTrainsQuery) {
       },
       distance,
       fareRange: {
-        min: overallMinPrice,
-        max: overallMaxPrice,
+        min: filteredBucket ? filteredBucket.minPrice : overallMinPrice,
+        max: filteredBucket ? filteredBucket.maxPrice : overallMaxPrice,
         currency: 'INR',
       },
       seatSummary: {

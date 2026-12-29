@@ -1,7 +1,5 @@
 import { create } from 'zustand';
-import type { SeatItem } from '../api/inventory.api';
-import type { PassengerPayload } from '../api/booking.api';
-import type { SearchTrainItem } from '../api/search.api';
+import type { PassengerPayload, SearchTrainItem, SeatItem } from '../types/api';
 import { MAX_SEATS_PER_BOOKING } from '../utils/constants';
 
 export interface SelectedStationRef {
@@ -20,6 +18,7 @@ interface BookingDraftState {
   passengers: PassengerPayload[];
   setSelectedTrain: (train: SearchTrainItem) => void;
   toggleSeat: (seat: SeatItem) => boolean;
+  removeSeat: (seatId: string) => void;
   setPassengers: (passengers: PassengerPayload[]) => void;
   reset: () => void;
 }
@@ -64,6 +63,12 @@ export const useBookingStore = create<BookingDraftState>((set, get) => ({
     }
     set({ selectedSeats: next });
     return true;
+  },
+
+  removeSeat: (seatId) => {
+    const next = new Map(get().selectedSeats);
+    next.delete(seatId);
+    set({ selectedSeats: next });
   },
 
   setPassengers: (passengers) => set({ passengers }),

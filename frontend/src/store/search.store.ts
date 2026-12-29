@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { SearchTrainsResponse } from '../api/search.api';
-import type { SeatType } from '../utils/constants';
+import type { SearchTrainsResponse, SeatType } from '../types/api';
+import { isoDateOffset } from '../utils/format';
 
 interface SearchState {
   from: string;
@@ -15,7 +15,7 @@ interface SearchState {
 export const useSearchStore = create<SearchState>((set) => ({
   from: '',
   to: '',
-  date: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
+  date: isoDateOffset(1),
   seatType: '',
   results: null,
 

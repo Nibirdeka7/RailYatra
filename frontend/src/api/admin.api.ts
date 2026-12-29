@@ -1,38 +1,20 @@
 import { apiClient } from './client';
-import type { SeatType } from '../utils/constants';
-
-export interface AdminStation {
-  id: string;
-  name: string;
-  code: string;
-  city: string;
-  state: string | null;
-  description: string | null;
-}
-
-export interface AdminTrain {
-  id: string;
-  trainNumber: string;
-  trainName: string;
-  coachName: string;
-  totalSeats: number;
-  notice: string | null;
-}
-
-export interface AdminSchedule {
-  id: string;
-  trainId: string;
-  departureDate: string;
-  status: string;
-  train?: AdminTrain;
-}
+import type {
+  AdminSchedule,
+  AdminStation,
+  AdminTrain,
+  PaginationDto,
+  ScheduleStatus,
+  SeatType,
+} from '../types/api';
 
 export const adminApi = {
-  listStations: async (search?: string) => {
-    const { data } = await apiClient.get<{ data: AdminStation[] }>('/admins/stations', {
-      params: { page: 1, limit: 100, search },
-    });
-    return data.data;
+  listStations: async (params?: { page?: number; limit?: number; search?: string }) => {
+    const { data } = await apiClient.get<{ data: AdminStation[]; pagination: PaginationDto }>(
+      '/admins/stations',
+      { params: { page: params?.page ?? 1, limit: params?.limit ?? 50, search: params?.search } },
+    );
+    return data;
   },
 
   createStation: async (payload: {
@@ -62,8 +44,29 @@ export const adminApi = {
     return data.data;
   },
 
-  listSchedules: async () => {
-    const { data } = await apiClient.get<{ data: AdminSchedule[] }>('/admins/schedules');
+  createRoute: async (
+    trainId: string,
+    payload: {
+      stations: Array<{
+        stationId: string;
+        sequenceNumber: number;
+        arrivalTime?: string | null;
+        departureTime?: string | null;
+        distanceFromOrigin: number;
+      }>;
+    },
+  ) => {
+    const { data } = await apiClient.post<{ data: AdminTrain['route'] }>(
+      `/admins/trains/${trainId}/route`,
+      payload,
+    );
+    return data.data;
+  },
+
+  listSchedules: async (params?: { trainId?: string; status?: ScheduleStatus; date?: string }) => {
+    const { data } = await apiClient.get<{ data: AdminSchedule[] }>('/admins/schedules', {
+      params,
+    });
     return data.data;
   },
 
@@ -73,7 +76,13 @@ export const adminApi = {
   },
 
   cancelSchedule: async (scheduleId: string) => {
-    const { data } = await apiClient.put(`/admins/schedules/${scheduleId}/cancel`);
-    return data;
+    const { data } = await apiClient.put<{
+      data: {
+        cancelledBookings: number;
+        deletedSegmentLocks: number;
+        refundJobsQueued: number;
+      };
+    }>(`/admins/schedules/${scheduleId}/cancel`);
+    return data.data;
   },
 };

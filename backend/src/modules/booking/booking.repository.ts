@@ -19,6 +19,7 @@ export async function findBookingById(bookingId: string, db: DbClient = prisma) 
         select: {
           id: true,
           status: true,
+          gatewayProvider: true,
           gatewayOrderId: true,
           gatewayPaymentId: true,
           gatewayPaymentLinkId: true,

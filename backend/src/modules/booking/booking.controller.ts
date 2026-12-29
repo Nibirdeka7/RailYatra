@@ -140,7 +140,7 @@ export const streamBookingEvents = asyncHandler(async (req, res) => {
     writeSseKeepAlive(res);
   }, 15_000);
 
-  req.on('close', () => {
+  res.on('close', () => {
     clearInterval(keepAliveTimer);
     unsubscribe();
     if (!res.writableEnded && !res.destroyed) {

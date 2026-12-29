@@ -35,8 +35,11 @@ describe('agent confirmationGuard', () => {
     expect(isExplicitAffirmative('No, do not book', 'booking')).toBe(false);
     expect(isExplicitAffirmative('Nahi mat book karo', 'booking')).toBe(false);
     expect(isExplicitAffirmative('kal delhi se kanpur jaana hai', 'booking')).toBe(false);
+    expect(isExplicitAffirmative('Kya booking confirm ho gaya?', 'booking')).toBe(false);
+    expect(isExplicitAffirmative('Wait, confirm?', 'booking')).toBe(false);
     expect(isExplicitAffirmative('Haan cancel kar do', 'cancel')).toBe(true);
     expect(isExplicitAffirmative('Ruko mat cancel karo', 'cancel')).toBe(false);
+    expect(isExplicitAffirmative('Cancel kar doon?', 'cancel')).toBe(false);
   });
 
   it('blocks create_booking when preview confirmation is missing, used, expired, or unconfirmed', () => {

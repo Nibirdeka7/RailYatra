@@ -1,27 +1,5 @@
 import { apiClient } from './client';
-import type { SeatType } from '../utils/constants';
-
-export interface SeatItem {
-  seatId: string;
-  seatNumber: number;
-  seatType: SeatType;
-  price: string;
-  status: string;
-  segmentStatus?: 'AVAILABLE' | 'UNAVAILABLE';
-}
-
-export interface ScheduleAvailability {
-  scheduleId: string;
-  trainId: string;
-  trainNumber: string;
-  trainName: string;
-  departureDate: string;
-  status: string;
-  totalSeats: number;
-  available: number;
-  locked: number;
-  booked: number;
-}
+import type { ScheduleAvailability, ScheduleSeatsResponse, SeatStatus, SeatType } from '../types/api';
 
 export const inventoryApi = {
   getAvailability: async (scheduleId: string) => {
@@ -33,11 +11,12 @@ export const inventoryApi = {
 
   getSeats: async (
     scheduleId: string,
-    params?: { fromSeq?: number; toSeq?: number; seatType?: SeatType; status?: string },
+    params?: { fromSeq?: number; toSeq?: number; seatType?: SeatType; status?: SeatStatus },
   ) => {
-    const { data } = await apiClient.get<{
-      data: { scheduleId: string; totalSeats: number; seats: SeatItem[] };
-    }>(`/inventory/schedules/${scheduleId}/seats`, { params });
+    const { data } = await apiClient.get<{ data: ScheduleSeatsResponse }>(
+      `/inventory/schedules/${scheduleId}/seats`,
+      { params },
+    );
     return data.data;
   },
 };

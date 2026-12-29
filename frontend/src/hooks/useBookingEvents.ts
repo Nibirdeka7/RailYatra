@@ -1,21 +1,9 @@
 import { useEffect, useState } from 'react';
-import { streamSse } from '../api/sseClient';
+import { streamSse } from '../api/sse';
+import type { LiveBookingUpdateEvent } from '../types/api';
 
-export interface LiveBookingUpdate {
-  bookingId: string;
-  pnr?: string;
-  status: string;
-  lockExpiresInSeconds?: number | null;
-  reason?: string | null;
-  timestamp?: string;
-}
-
-/**
- * Live `fetch()` ReadableStream SSE subscription to `GET /api/bookings/:bookingId/events`.
- * Replaces legacy polling with real-time server push + AbortController cleanup.
- */
 export function useBookingEvents(bookingId: string | undefined, enabled = true) {
-  const [latestEvent, setLatestEvent] = useState<LiveBookingUpdate | null>(null);
+  const [latestEvent, setLatestEvent] = useState<LiveBookingUpdateEvent | null>(null);
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
@@ -23,32 +11,56 @@ export function useBookingEvents(bookingId: string | undefined, enabled = true) 
       return;
     }
 
-    const controller = new AbortController();
+    let cancelled = false;
+    let activeController: AbortController | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let attempt = 0;
 
-    void (async () => {
+    const connect = async () => {
+      if (cancelled) return;
+      activeController = new AbortController();
+
       try {
         setConnected(true);
         await streamSse({
           path: `/bookings/${bookingId}/events`,
           method: 'GET',
-          signal: controller.signal,
+          signal: activeController.signal,
           onEvent: (evt) => {
-            if (evt.event === 'booking_updated' && typeof evt.data === 'object' && evt.data !== null) {
-              setLatestEvent(evt.data as LiveBookingUpdate);
+            attempt = 0;
+            if (
+              evt.event === 'booking_updated' &&
+              typeof evt.data === 'object' &&
+              evt.data !== null
+            ) {
+              setLatestEvent(evt.data as LiveBookingUpdateEvent);
             }
           },
         });
       } catch {
-        // Ignore abort errors on unmount / reconnect
+        // retry silently on transient network blip unless aborted
       } finally {
-        if (!controller.signal.aborted) {
+        if (!cancelled) {
           setConnected(false);
+          attempt += 1;
+          if (attempt <= 5) {
+            const delay = Math.min(1000 * 2 ** (attempt - 1), 15_000);
+            retryTimer = setTimeout(() => {
+              void connect();
+            }, delay);
+          }
         }
       }
-    })();
+    };
+
+    void connect();
 
     return () => {
-      controller.abort();
+      cancelled = true;
+      if (retryTimer) {
+        clearTimeout(retryTimer);
+      }
+      activeController?.abort();
       setConnected(false);
     };
   }, [bookingId, enabled]);

@@ -25,6 +25,7 @@ export function createAgentReasonNode(deps: AgentReasonNodeDeps) {
       now: deps.now ? deps.now() : new Date(),
       userContext: state.userContext,
       activeConfirmation: state.activeConfirmation,
+      toolStepLimitReached: limitReached,
     });
 
     const messagesForModel: BaseMessage[] = [
@@ -32,9 +33,11 @@ export function createAgentReasonNode(deps: AgentReasonNodeDeps) {
       ...trimMessagesForModel(state.messages),
     ];
 
+    // AWS Bedrock Converse requires toolConfig to stay defined whenever message
+    // history contains toolUse/toolResult blocks, even on the final synthesis turn.
     const response = await model.invokeWithTools({
       messages: messagesForModel,
-      tools: limitReached ? [] : deps.toolBindings,
+      tools: deps.toolBindings,
       ...(deps.signal ? { signal: deps.signal } : {}),
       onToken: (token) => {
         const evt = mapTokenEvent(token);
@@ -42,8 +45,13 @@ export function createAgentReasonNode(deps: AgentReasonNodeDeps) {
       },
     });
 
-    const aiMessage =
-      response.rawMessage instanceof AIMessage
+    const aiMessage = limitReached
+      ? new AIMessage({
+          content:
+            response.text ||
+            'I gathered the available options above. Let me know which train you prefer so I can prepare a booking preview.',
+        })
+      : response.rawMessage instanceof AIMessage
         ? response.rawMessage
         : new AIMessage({
             content: response.text,

@@ -131,6 +131,27 @@ suite('Booking & payment concurrency / chaos tests (requires TEST_DATABASE_URL)'
 
   afterAll(async () => {
     if (db) {
+      const bookings = await db.booking.findMany({
+        where: { scheduleId },
+        select: { id: true, idempotencyKey: true },
+      });
+      const bookingIds = bookings.map((b) => b.id);
+      const idempKeys = bookings.flatMap((b) => [
+        `booking:${b.idempotencyKey}`,
+        `payment-order:${b.idempotencyKey}-payment`,
+      ]);
+      if (bookingIds.length > 0) {
+        await db.job.deleteMany({
+          where: {
+            OR: bookingIds.map((bid) => ({
+              payload: { path: ['bookingId'], equals: bid },
+            })),
+          },
+        });
+      }
+      if (idempKeys.length > 0) {
+        await db.idempotencyRecord.deleteMany({ where: { eventKey: { in: idempKeys } } });
+      }
       await db.paymentAuditLog.deleteMany({ where: { paymentOrder: { userId: { in: userIds } } } });
       await db.refund.deleteMany({ where: { paymentOrder: { userId: { in: userIds } } } });
       await db.paymentOrder.deleteMany({ where: { userId: { in: userIds } } });

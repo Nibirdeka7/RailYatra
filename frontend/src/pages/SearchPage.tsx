@@ -1,47 +1,36 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Search, ShieldAlert, Train } from 'lucide-react';
-import { searchApi, type SearchTrainItem } from '../api/search.api';
-import { useDebounce } from '../hooks/useDebounce';
+import { ArrowRight, ShieldCheck, TrainFront } from 'lucide-react';
+import { searchApi } from '../api/search.api';
+import { SearchForm } from '../components/search/SearchForm';
+import { Button, EmptyState, Select, Skeleton, StatusBadge, Tooltip } from '../components/ui';
 import { useBookingStore } from '../store/booking.store';
 import { useSearchStore } from '../store/search.store';
-import { SEAT_TYPES, type SeatType } from '../utils/constants';
-import { formatCurrency, formatDate } from '../utils/format';
+import type { SearchTrainItem, SeatType } from '../types/api';
+import { SEAT_TYPES } from '../utils/constants';
+import { computeDuration, formatCurrency, formatDate, formatSeatType } from '../utils/format';
+import { cn } from '../utils/cn';
+
+type SortKey = 'departure' | 'fare' | 'availability';
 
 export function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const store = useSearchStore();
-  const { setSelectedTrain } = useBookingStore();
 
-  const [from, setFrom] = useState(searchParams.get('from') ?? store.from);
-  const [to, setTo] = useState(searchParams.get('to') ?? store.to);
-  const [date, setDate] = useState(searchParams.get('date') ?? store.date);
-  const [seatType, setSeatType] = useState<SeatType | ''>(
-    (searchParams.get('seatType') as SeatType) || store.seatType,
-  );
-  const [activeField, setActiveField] = useState<'from' | 'to' | null>(null);
-
-  const debouncedFrom = useDebounce(from, 250);
-  const debouncedTo = useDebounce(to, 250);
-
-  const fromSuggestions = useQuery({
-    queryKey: ['autocomplete', debouncedFrom],
-    queryFn: () => searchApi.autocomplete(debouncedFrom),
-    enabled: activeField === 'from' && debouncedFrom.trim().length >= 2,
-  });
-
-  const toSuggestions = useQuery({
-    queryKey: ['autocomplete', debouncedTo],
-    queryFn: () => searchApi.autocomplete(debouncedTo),
-    enabled: activeField === 'to' && debouncedTo.trim().length >= 2,
-  });
+  const storeFrom = useSearchStore((s) => s.from);
+  const storeTo = useSearchStore((s) => s.to);
+  const storeDate = useSearchStore((s) => s.date);
+  const storeSeatType = useSearchStore((s) => s.seatType);
+  const setSearchParamsInStore = useSearchStore((s) => s.setSearchParams);
+  const setResultsInStore = useSearchStore((s) => s.setResults);
+  const setSelectedTrain = useBookingStore((s) => s.setSelectedTrain);
 
   const qFrom = searchParams.get('from') ?? '';
   const qTo = searchParams.get('to') ?? '';
   const qDate = searchParams.get('date') ?? '';
-  const qSeatType = (searchParams.get('seatType') as SeatType) || undefined;
+  const qSeatType = (searchParams.get('seatType') as SeatType | '') || '';
+  const [sortBy, setSortBy] = useState<SortKey>('departure');
 
   const trainsQuery = useQuery({
     queryKey: ['searchTrains', qFrom, qTo, qDate, qSeatType],
@@ -57,19 +46,43 @@ export function SearchPage() {
 
   useEffect(() => {
     if (trainsQuery.data) {
-      store.setResults(trainsQuery.data);
+      setResultsInStore(trainsQuery.data);
     }
-  }, [trainsQuery.data, store]);
+  }, [trainsQuery.data, setResultsInStore]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setActiveField(null);
-    store.setSearchParams(from, to, date, seatType);
-    const next: Record<string, string> = { from: from.trim(), to: to.trim() };
+  const handleSearch = ({ from, to, date }: { from: string; to: string; date: string }) => {
+    setSearchParamsInStore(from, to, date, qSeatType);
+    const next: Record<string, string> = { from, to };
     if (date) next['date'] = date;
-    if (seatType) next['seatType'] = seatType;
+    if (qSeatType) next['seatType'] = qSeatType;
     setSearchParams(next);
   };
+
+  const handleSeatTypeFilter = (nextType: SeatType | '') => {
+    setSearchParamsInStore(qFrom || storeFrom, qTo || storeTo, qDate || storeDate, nextType);
+    const next: Record<string, string> = {};
+    if (qFrom) next['from'] = qFrom;
+    if (qTo) next['to'] = qTo;
+    if (qDate) next['date'] = qDate;
+    if (nextType) next['seatType'] = nextType;
+    setSearchParams(next);
+  };
+
+  const sortedTrains = useMemo(() => {
+    const list = [...(trainsQuery.data?.trains ?? [])];
+    if (sortBy === 'fare') {
+      list.sort((a, b) => (a.fareRange.min ?? Infinity) - (b.fareRange.min ?? Infinity));
+    } else if (sortBy === 'availability') {
+      list.sort((a, b) => b.seatSummary.available - a.seatSummary.available);
+    } else {
+      list.sort((a, b) =>
+        (a.fromStation.departureTime ?? '99:99').localeCompare(
+          b.fromStation.departureTime ?? '99:99',
+        ),
+      );
+    }
+    return list;
+  }, [trainsQuery.data?.trains, sortBy]);
 
   const handleSelectTrain = (train: SearchTrainItem) => {
     setSelectedTrain(train);
@@ -77,181 +90,219 @@ export function SearchPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <form onSubmit={handleSubmit} className="card grid gap-3 sm:grid-cols-5">
-        <div className="relative">
-          <input
-            type="text"
-            value={from}
-            onFocus={() => setActiveField('from')}
-            onBlur={() => setTimeout(() => setActiveField(null), 150)}
-            onChange={(e) => setFrom(e.target.value)}
-            placeholder="From (typo tolerant)"
-            className="input-field"
-            required
+    <div className="space-y-5">
+      {/* Sticky compact search & filter toolbar */}
+      <div className="sticky top-[60px] z-30 -mx-4 border-b border-[#E3E7ED] bg-[#F6F7F9]/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="mx-auto max-w-7xl space-y-3">
+          <SearchForm
+            compact
+            initialFrom={qFrom || storeFrom}
+            initialTo={qTo || storeTo}
+            initialDate={qDate || storeDate}
+            onSearch={handleSearch}
           />
-          {activeField === 'from' && fromSuggestions.data && fromSuggestions.data.length > 0 && (
-            <ul className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-gray-200 bg-white shadow-lg text-xs">
-              {fromSuggestions.data.map((s) => (
-                <li key={s.stationId}>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              <button
+                type="button"
+                onClick={() => handleSeatTypeFilter('')}
+                className={cn(
+                  'h-7 rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer',
+                  !qSeatType
+                    ? 'border-[#0B1220] bg-[#0B1220] text-white'
+                    : 'border-[#E3E7ED] bg-white text-[#475467] hover:border-[#CBD2DC] hover:text-[#0B1220]',
+                )}
+              >
+                All berths
+              </button>
+              {SEAT_TYPES.map((st) => {
+                const active = (qSeatType || storeSeatType) === st && qSeatType === st;
+                return (
                   <button
+                    key={st}
                     type="button"
-                    onMouseDown={() => setFrom(s.code)}
-                    className="w-full px-3 py-2 text-left hover:bg-primary-50"
+                    onClick={() => handleSeatTypeFilter(st)}
+                    className={cn(
+                      'h-7 rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer',
+                      active
+                        ? 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8]'
+                        : 'border-[#E3E7ED] bg-white text-[#475467] hover:border-[#CBD2DC] hover:text-[#0B1220]',
+                    )}
                   >
-                    <strong>{s.name}</strong> ({s.code}) — {s.city}
+                    {formatSeatType(st)}
                   </button>
-                </li>
-              ))}
-            </ul>
-          )}
+                );
+              })}
+            </div>
+
+            <div className="w-40 shrink-0">
+              <Select
+                id="search-sort"
+                name="sortBy"
+                aria-label="Sort trains"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortKey)}
+                className="h-8 text-xs"
+              >
+                <option value="departure">Sort: Departure</option>
+                <option value="fare">Sort: Lowest fare</option>
+                <option value="availability">Sort: Availability</option>
+              </Select>
+            </div>
+          </div>
         </div>
+      </div>
 
-        <div className="relative">
-          <input
-            type="text"
-            value={to}
-            onFocus={() => setActiveField('to')}
-            onBlur={() => setTimeout(() => setActiveField(null), 150)}
-            onChange={(e) => setTo(e.target.value)}
-            placeholder="To (typo tolerant)"
-            className="input-field"
-            required
-          />
-          {activeField === 'to' && toSuggestions.data && toSuggestions.data.length > 0 && (
-            <ul className="absolute z-20 mt-1 max-h-56 w-full overflow-auto rounded-lg border border-gray-200 bg-white shadow-lg text-xs">
-              {toSuggestions.data.map((s) => (
-                <li key={s.stationId}>
-                  <button
-                    type="button"
-                    onMouseDown={() => setTo(s.code)}
-                    className="w-full px-3 py-2 text-left hover:bg-primary-50"
-                  >
-                    <strong>{s.name}</strong> ({s.code}) — {s.city}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="input-field" />
-
-        <select
-          value={seatType}
-          onChange={(e) => setSeatType(e.target.value as SeatType | '')}
-          className="input-field"
-        >
-          <option value="">All Berths</option>
-          {SEAT_TYPES.map((st) => (
-            <option key={st} value={st}>
-              {st}
-            </option>
+      {/* Results body */}
+      {!qFrom || !qTo ? (
+        <EmptyState
+          icon={<TrainFront className="h-5 w-5" strokeWidth={1.75} />}
+          title="Search a corridor"
+          description="Enter an origin and destination station above to inspect live segment-aware schedules and berth fares."
+        />
+      ) : trainsQuery.isLoading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <div key={idx} className="surface-card p-5 space-y-4">
+              <div className="flex items-center justify-between gap-4">
+                <Skeleton className="h-5 w-56" />
+                <Skeleton className="h-6 w-24" />
+              </div>
+              <div className="flex items-center gap-4">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-1 flex-1" />
+                <Skeleton className="h-4 w-20" />
+              </div>
+            </div>
           ))}
-        </select>
-
-        <button type="submit" className="btn-primary w-full">
-          <Search className="h-4 w-4" />
-          Search
-        </button>
-      </form>
-
-      {trainsQuery.isLoading && (
-        <div className="card text-center text-sm text-gray-500">Searching live schedules…</div>
-      )}
-
-      {trainsQuery.error && (
-        <div className="rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-700">
-          {trainsQuery.error instanceof Error ? trainsQuery.error.message : 'Search failed'}
         </div>
-      )}
-
-      {trainsQuery.data && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between text-sm text-gray-600">
+      ) : trainsQuery.error ? (
+        <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#B91C1C]">
+          {trainsQuery.error instanceof Error ? trainsQuery.error.message : 'Unable to load trains'}
+        </div>
+      ) : sortedTrains.length === 0 ? (
+        <EmptyState
+          icon={<TrainFront className="h-5 w-5" strokeWidth={1.75} />}
+          title="No matching trains"
+          description={
+            trainsQuery.data?.message ??
+            'Try clearing the berth filter or selecting a different travel date.'
+          }
+          action={
+            qSeatType ? (
+              <Button variant="secondary" size="sm" onClick={() => handleSeatTypeFilter('')}>
+                Clear berth filter
+              </Button>
+            ) : undefined
+          }
+        />
+      ) : (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085]">
             <span>
-              {trainsQuery.data.count} train(s) found
-              {trainsQuery.data.from && trainsQuery.data.to && (
+              <strong className="font-medium text-[#0B1220] tabular">{sortedTrains.length}</strong>{' '}
+              train{sortedTrains.length === 1 ? '' : 's'}
+              {trainsQuery.data?.from && trainsQuery.data?.to && (
                 <>
                   {' '}
-                  from <strong>{trainsQuery.data.from.name}</strong> to{' '}
-                  <strong>{trainsQuery.data.to.name}</strong>
+                  · {trainsQuery.data.from.code} → {trainsQuery.data.to.code}
                 </>
               )}
+              {qDate ? ` · ${formatDate(qDate)}` : ''}
             </span>
           </div>
 
-          {trainsQuery.data.trains.length === 0 ? (
-            <div className="card text-center text-sm text-gray-500">
-              {trainsQuery.data.message || 'No matching active schedules found.'}
-            </div>
-          ) : (
-            trainsQuery.data.trains.map((train) => (
-              <div key={train.scheduleId} className="card space-y-3">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <Train className="h-5 w-5 text-primary-900" />
-                      <h3 className="text-lg font-bold text-primary-900">
-                        {train.trainName} ({train.trainNumber})
-                      </h3>
-                      <span className="rounded bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-800">
-                        {train.coachName}
-                      </span>
-                    </div>
-                    <div className="mt-1 flex items-center gap-2 text-sm text-gray-600">
-                      <span>
-                        <strong>{train.fromStation.code}</strong> ({train.fromStation.departureTime || '—'})
-                      </span>
-                      <ArrowRight className="h-4 w-4 text-gray-400" />
-                      <span>
-                        <strong>{train.toStation.code}</strong> ({train.toStation.arrivalTime || '—'})
-                      </span>
-                      <span>· {train.distance} km</span>
-                      <span>· {formatDate(train.departureDate)}</span>
-                    </div>
+          {sortedTrains.map((train) => {
+            const avail = train.seatSummary.available;
+            const availTone = avail === 0 ? 'danger' : avail <= 5 ? 'warn' : 'open';
+            const duration = computeDuration(
+              train.fromStation.departureTime,
+              train.toStation.arrivalTime,
+            );
+            const stops = Math.max(0, train.toSeq - train.fromSeq);
+
+            return (
+              <article
+                key={train.scheduleId}
+                className="surface-card flex flex-col gap-4 p-5 transition-colors duration-150 hover:border-[#CBD2DC] md:flex-row md:items-center md:justify-between"
+              >
+                <div className="min-w-0 flex-1 space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-[15px] font-semibold text-[#0B1220]">
+                      {train.trainName}
+                    </h2>
+                    <span className="rounded bg-[#F1F3F6] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#475467]">
+                      {train.trainNumber}
+                    </span>
+                    <span className="rounded border border-[#E3E7ED] px-1.5 py-0.5 text-[11px] font-medium text-[#475467]">
+                      {train.coachName}
+                    </span>
+                    {train.noticeFlagged && (
+                      <Tooltip label={train.notice ?? 'Catalog notice sanitized'}>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-medium text-[#047857]">
+                          <ShieldCheck className="h-3 w-3" strokeWidth={1.75} />
+                          Sanitized notice
+                        </span>
+                      </Tooltip>
+                    )}
                   </div>
 
-                  <div className="text-right">
-                    <div className="text-xs text-gray-500">Fare from</div>
-                    <div className="text-lg font-bold text-primary-900">
-                      {formatCurrency(train.fareRange.min)}
+                  {/* Route hairline timeline */}
+                  <div className="flex max-w-xl items-center gap-3">
+                    <div className="shrink-0">
+                      <p className="font-mono text-base font-semibold text-[#0B1220] tabular">
+                        {train.fromStation.departureTime ?? '--:--'}
+                      </p>
+                      <p className="text-xs text-[#667085]">{train.fromStation.code}</p>
+                    </div>
+
+                    <div className="flex flex-1 flex-col items-center gap-1">
+                      <span className="text-[11px] text-[#667085] tabular">
+                        {duration ? `${duration} · ` : ''}
+                        {stops} stop{stops === 1 ? '' : 's'} · {train.distance} km
+                      </span>
+                      <div className="flex w-full items-center gap-1">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#CBD2DC]" />
+                        <span className="h-px flex-1 bg-[#E3E7ED]" />
+                        <ArrowRight className="h-3 w-3 text-[#98A2B3]" strokeWidth={1.75} />
+                      </div>
+                    </div>
+
+                    <div className="shrink-0 text-right">
+                      <p className="font-mono text-base font-semibold text-[#0B1220] tabular">
+                        {train.toStation.arrivalTime ?? '--:--'}
+                      </p>
+                      <p className="text-xs text-[#667085]">{train.toStation.code}</p>
                     </div>
                   </div>
                 </div>
 
-                {train.notice && (
-                  <div className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                    {train.noticeFlagged && <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />}
-                    <span>
-                      {train.noticeFlagged && <strong>Sanitized notice: </strong>}
-                      {train.notice}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">
-                  <div className="flex flex-wrap gap-2 text-xs">
-                    <span className="rounded-full bg-green-50 px-2.5 py-1 font-semibold text-green-700">
-                      {train.seatSummary.available} / {train.seatSummary.total} available
-                    </span>
-                    {SEAT_TYPES.map((st) => (
-                      <span key={st} className="rounded-full bg-gray-100 px-2 py-1 text-gray-700">
-                        {st}: {train.seatSummary[st]}
+                {/* Availability + Fare + CTA */}
+                <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E3E7ED] pt-3 md:flex-col md:items-end md:justify-center md:border-l md:border-t-0 md:pl-6 md:pt-0">
+                  <div className="flex flex-col md:items-end gap-1">
+                    <StatusBadge tone={availTone}>
+                      <span className="tabular">
+                        {avail} / {train.seatSummary.total} available
                       </span>
-                    ))}
+                    </StatusBadge>
+                    <p className="text-sm font-semibold text-[#0B1220] tabular">
+                      From {formatCurrency(train.fareRange.min)}
+                    </p>
                   </div>
-                  <button
-                    type="button"
+
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={avail === 0}
                     onClick={() => handleSelectTrain(train)}
-                    className="btn-accent py-2 text-xs"
                   >
-                    Select Seats
-                  </button>
+                    Select seats
+                  </Button>
                 </div>
-              </div>
-            ))
-          )}
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

@@ -76,11 +76,12 @@ export async function createOrderAndLink(
       userId: input.userId,
     });
 
-    // Razorpay requires expire_by at least 15 minutes or a valid future unix timestamp;
-    // align with lockExpiresAt (falling back to +60s minimum in the future).
+    // Razorpay requires expire_by to be at least 15 minutes in the future.
+    // The DB hold itself still expires strictly at BOOKING_TTL_SECONDS (10 min),
+    // and any payment captured after lock expiry triggers an automatic late-capture refund.
     const expireByUnix = Math.max(
       Math.floor(input.expireAt.getTime() / 1000),
-      Math.floor(Date.now() / 1000) + 60,
+      Math.floor(Date.now() / 1000) + 16 * 60,
     );
 
     let paymentLinkId: string | null = null;

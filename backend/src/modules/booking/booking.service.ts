@@ -554,6 +554,9 @@ export async function getBooking(bookingId: string, userId: string) {
       ? {
           id: latestOrder.id,
           status: latestOrder.status,
+          gatewayProvider: latestOrder.gatewayProvider,
+          keyId:
+            latestOrder.gatewayProvider === 'razorpay' ? (env.RAZORPAY_KEY_ID ?? null) : null,
           gatewayOrderId: latestOrder.gatewayOrderId,
           gatewayPaymentId: latestOrder.gatewayPaymentId,
           gatewayPaymentLinkId: latestOrder.gatewayPaymentLinkId,
