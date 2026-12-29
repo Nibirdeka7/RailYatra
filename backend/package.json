@@ -20,6 +20,8 @@
     "format:check": "prettier --check \"src/**/*.ts\" \"*.{js,json}\"",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:concurrency": "vitest run tests/concurrency",
+    "evals": "tsx tests/evals/runEvals.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",

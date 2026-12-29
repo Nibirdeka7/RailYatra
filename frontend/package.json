@@ -3,11 +3,38 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Rail Genie frontend (React, TypeScript, Vite, Tailwind CSS, Zustand) — built in Prompt 7",
+  "description": "Rail Genie frontend (React, TypeScript, Vite, Tailwind CSS, Zustand, TanStack Query, AI Assistant, MCP settings)",
   "scripts": {
-    "dev": "node -e \"console.log('Frontend scaffold placeholder — built in Prompt 7')\"",
-    "build": "node -e \"console.log('Frontend build placeholder — built in Prompt 7')\"",
-    "lint": "node -e \"console.log('Frontend lint placeholder — built in Prompt 7')\"",
-    "format": "node -e \"console.log('Frontend format placeholder — built in Prompt 7')\""
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{js,ts,json}\""
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.80.6",
+    "axios": "^1.9.0",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^7.6.2",
+    "zustand": "^5.0.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.28.0",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.5.2",
+    "autoprefixer": "^10.4.21",
+    "eslint": "^9.28.0",
+    "eslint-config-prettier": "^10.1.5",
+    "postcss": "^8.5.4",
+    "prettier": "^3.5.3",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.33.1",
+    "vite": "^6.3.5"
   }
 }
