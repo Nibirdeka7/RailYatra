@@ -1,3 +1,4 @@
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import {
@@ -7,6 +8,9 @@ import {
   env,
   logger,
 } from './config/index.js';
+import { authRouter, evalTokenRouter } from './modules/auth/auth.routes.js';
+import { catalogRouter } from './modules/catalog/catalog.routes.js';
+import { searchRouter } from './modules/search/search.routes.js';
 import {
   asyncHandler,
   correlationIdMiddleware,
@@ -23,6 +27,7 @@ export function createApp(): express.Express {
   app.use(helmet());
   app.use(correlationIdMiddleware);
   app.use(corsMiddleware);
+  app.use(cookieParser());
   app.use(reqLogger);
 
   // Raw-body webhook routes will be mounted here before express.json() in the payment module.
@@ -47,7 +52,15 @@ export function createApp(): express.Express {
     }),
   );
 
-  // Module routes, /mcp, and SSE endpoints will be mounted here in subsequent steps.
+  // Core domain routers
+  app.use('/api/users', authRouter);
+  app.use('/api/admins', catalogRouter);
+  app.use('/api/search', searchRouter);
+
+  // Top-level eval route (returns 404 unless ENABLE_EVAL_TOKEN_ROUTE=true and NODE_ENV!==production)
+  app.use('/api/eval', evalTokenRouter);
+
+  // Booking, payment, notifications, agent, /mcp, and SSE endpoints will be mounted here next.
 
   app.use(notFound);
   app.use(errorHandler);

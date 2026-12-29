@@ -12,7 +12,7 @@ export default tseslint.config(
   {
     languageOptions: {
       parserOptions: {
-        projectService: true,
+        project: './tsconfig.eslint.json',
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -29,7 +29,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['eslint.config.js', 'prisma.config.ts'],
+    files: ['eslint.config.js', 'prisma.config.ts', 'vitest.config.ts'],
     ...tseslint.configs.disableTypeChecked,
   },
 );

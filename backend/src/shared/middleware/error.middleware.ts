@@ -29,6 +29,7 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) 
   }
 
   const correlationId = req.correlationId;
+  const log = req.log ?? logger.child({ correlationId });
 
   if (err instanceof AppError) {
     if (err instanceof TooManyRequestsError) {
@@ -36,9 +37,8 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) 
     }
 
     if (err.statusCode >= 500) {
-      logger.error(
+      log.error(
         {
-          correlationId,
           code: err.code,
           statusCode: err.statusCode,
           method: req.method,
@@ -48,9 +48,8 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) 
         err.message,
       );
     } else {
-      logger.warn(
+      log.warn(
         {
-          correlationId,
           code: err.code,
           statusCode: err.statusCode,
           method: req.method,
@@ -89,9 +88,8 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) 
   const errorObj = err instanceof Error ? err : new Error(String(err));
 
   if (isProduction()) {
-    logger.error(
+    log.error(
       {
-        correlationId,
         method: req.method,
         path: req.originalUrl,
         errorName: errorObj.name,
@@ -100,9 +98,8 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) 
       'unhandled error',
     );
   } else {
-    logger.error(
+    log.error(
       {
-        correlationId,
         method: req.method,
         path: req.originalUrl,
         query: sanitizeForLog(req.query),

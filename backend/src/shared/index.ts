@@ -21,5 +21,11 @@ export {
   resolveCorrelationId,
 } from './correlationId.js';
 export { sanitizeForLog, stripControlChars } from './sanitizer.js';
+export {
+  sanitizePromptText,
+  sanitizeCatalogText,
+  type SanitizedPromptText,
+  type SanitizedCatalogText,
+} from './promptSanitizer.js';
 export { parseCommaList, isProduction, isDevelopment, isTest } from './utils.js';
 export * from './middleware/index.js';

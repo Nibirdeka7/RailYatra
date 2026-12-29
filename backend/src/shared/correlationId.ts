@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { RequestHandler } from 'express';
+import { logger } from '../config/logger.js';
 
 export const CORRELATION_ID_HEADER = 'x-correlation-id';
 
@@ -18,6 +19,7 @@ export function resolveCorrelationId(headerValue: string | string[] | undefined)
 export const correlationIdMiddleware: RequestHandler = (req, res, next) => {
   const correlationId = resolveCorrelationId(req.headers[CORRELATION_ID_HEADER]);
   req.correlationId = correlationId;
+  req.log = logger.child({ correlationId });
   res.setHeader(CORRELATION_ID_HEADER, correlationId);
   next();
 };
