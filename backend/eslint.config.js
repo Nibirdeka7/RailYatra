@@ -4,7 +4,7 @@ import prettierConfig from 'eslint-config-prettier';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'prisma/**'],
+    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'prisma/**', 'src/generated/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
@@ -29,7 +29,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['eslint.config.js'],
+    files: ['eslint.config.js', 'prisma.config.ts'],
     ...tseslint.configs.disableTypeChecked,
   },
 );

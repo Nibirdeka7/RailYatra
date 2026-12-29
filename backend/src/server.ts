@@ -32,7 +32,7 @@ export function createApp(): express.Express {
     '/health',
     asyncHandler(async (_req, res) => {
       const db = await checkDatabaseHealth();
-      const healthy = db.status === 'ok' || db.status === 'stub';
+      const healthy = db.status === 'ok';
 
       res.status(healthy ? 200 : 503).json({
         success: healthy,

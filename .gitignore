@@ -15,6 +15,7 @@ dist/
 build/
 out/
 *.tsbuildinfo
+backend/src/generated/
 
 # Logs
 logs/

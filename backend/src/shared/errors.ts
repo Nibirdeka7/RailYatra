@@ -49,14 +49,14 @@ export interface AppErrorOptions {
 
 export class AppError extends Error {
   public readonly statusCode: number;
-  public readonly code: ErrorCode | string;
+  public readonly code: ErrorCode;
   public readonly details?: unknown;
   public readonly isOperational: boolean;
 
   constructor(
     message: string,
     statusCode: number,
-    code: ErrorCode | string,
+    code: ErrorCode,
     options: AppErrorOptions = {},
   ) {
     super(message, options.cause !== undefined ? { cause: options.cause } : undefined);
@@ -72,7 +72,7 @@ export class AppError extends Error {
 export class BadRequestError extends AppError {
   constructor(
     message: string,
-    code: ErrorCode | string = ERROR_CODES.BAD_REQUEST,
+    code: ErrorCode = ERROR_CODES.BAD_REQUEST,
     options?: AppErrorOptions,
   ) {
     super(message, 400, code, options);
@@ -83,7 +83,7 @@ export class ValidationError extends AppError {
   constructor(
     message = 'Validation failed',
     details?: unknown,
-    code: ErrorCode | string = ERROR_CODES.VALIDATION_ERROR,
+    code: ErrorCode = ERROR_CODES.VALIDATION_ERROR,
   ) {
     super(message, 422, code, { details });
   }
@@ -92,7 +92,7 @@ export class ValidationError extends AppError {
 export class UnauthorizedError extends AppError {
   constructor(
     message = 'Authentication required',
-    code: ErrorCode | string = ERROR_CODES.UNAUTHORIZED,
+    code: ErrorCode = ERROR_CODES.UNAUTHORIZED,
     options?: AppErrorOptions,
   ) {
     super(message, 401, code, options);
@@ -102,7 +102,7 @@ export class UnauthorizedError extends AppError {
 export class ForbiddenError extends AppError {
   constructor(
     message = 'Access denied',
-    code: ErrorCode | string = ERROR_CODES.FORBIDDEN,
+    code: ErrorCode = ERROR_CODES.FORBIDDEN,
     options?: AppErrorOptions,
   ) {
     super(message, 403, code, options);
@@ -112,7 +112,7 @@ export class ForbiddenError extends AppError {
 export class NotFoundError extends AppError {
   constructor(
     message = 'Resource not found',
-    code: ErrorCode | string = ERROR_CODES.NOT_FOUND,
+    code: ErrorCode = ERROR_CODES.NOT_FOUND,
     options?: AppErrorOptions,
   ) {
     super(message, 404, code, options);
@@ -122,7 +122,7 @@ export class NotFoundError extends AppError {
 export class ConflictError extends AppError {
   constructor(
     message: string,
-    code: ErrorCode | string = ERROR_CODES.CONFLICT,
+    code: ErrorCode = ERROR_CODES.CONFLICT,
     options?: AppErrorOptions,
   ) {
     super(message, 409, code, options);
@@ -135,7 +135,7 @@ export class TooManyRequestsError extends AppError {
   constructor(
     message = 'Too many requests',
     retryAfter = 60,
-    code: ErrorCode | string = ERROR_CODES.TOO_MANY_REQUESTS,
+    code: ErrorCode = ERROR_CODES.TOO_MANY_REQUESTS,
     options?: AppErrorOptions,
   ) {
     super(message, 429, code, options);
@@ -146,7 +146,7 @@ export class TooManyRequestsError extends AppError {
 export class InternalServerError extends AppError {
   constructor(
     message = 'Internal Server Error',
-    code: ErrorCode | string = ERROR_CODES.SERVER_ERROR,
+    code: ErrorCode = ERROR_CODES.SERVER_ERROR,
     options?: AppErrorOptions,
   ) {
     super(message, 500, code, { ...options, isOperational: options?.isOperational ?? false });
@@ -156,7 +156,7 @@ export class InternalServerError extends AppError {
 export class ServiceUnavailableError extends AppError {
   constructor(
     message = 'Service temporarily unavailable',
-    code: ErrorCode | string = ERROR_CODES.SERVICE_UNAVAILABLE,
+    code: ErrorCode = ERROR_CODES.SERVICE_UNAVAILABLE,
     options?: AppErrorOptions,
   ) {
     super(message, 503, code, options);
@@ -166,7 +166,7 @@ export class ServiceUnavailableError extends AppError {
 export class GatewayTimeoutError extends AppError {
   constructor(
     message = 'Upstream gateway timed out',
-    code: ErrorCode | string = ERROR_CODES.GATEWAY_TIMEOUT,
+    code: ErrorCode = ERROR_CODES.GATEWAY_TIMEOUT,
     options?: AppErrorOptions,
   ) {
     super(message, 504, code, options);

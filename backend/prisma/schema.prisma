@@ -1,0 +1,595 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================================
+// Auth & Users
+// ============================================================================
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id            String   @id @default(uuid())
+  firstName     String
+  lastName      String
+  email         String   @unique
+  password      String?
+  emailVerified Boolean  @default(false)
+  role          UserRole @default(USER)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  authProviders        AuthProvider[]
+  mcpTokens            McpToken[]
+  refreshTokens        RefreshToken[]
+  bookings             Booking[]
+  bookingConfirmations BookingConfirmation[]
+  paymentOrders        PaymentOrder[]
+
+  @@map("users")
+}
+
+model AuthProvider {
+  id         String   @id @default(uuid())
+  provider   String
+  providerId String
+  userId     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerId])
+  @@unique([userId, provider])
+  @@index([userId])
+  @@map("auth_providers")
+}
+
+model McpToken {
+  id         String    @id @default(uuid())
+  userId     String
+  name       String
+  tokenHash  String    @unique
+  expiresAt  DateTime?
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("mcp_tokens")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  deviceId  String
+  tokenJti  String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([deviceId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model OtpSession {
+  id        String   @id @default(uuid())
+  email     String
+  hashedOtp String
+  metadata  Json
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([expiresAt])
+  @@map("otp_sessions")
+}
+
+// ============================================================================
+// Rail Catalog
+// ============================================================================
+
+enum SeatType {
+  LOWER
+  MIDDLE
+  UPPER
+  SIDE_LOWER
+  SIDE_UPPER
+}
+
+enum ScheduleStatus {
+  ACTIVE
+  CANCELLED
+}
+
+model Station {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  code        String   @unique
+  city        String
+  state       String?
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  routeStations RouteStation[]
+  routeStops    RouteStop[]
+  bookingsFrom  Booking[]      @relation("BookingFromStation")
+  bookingsTo    Booking[]      @relation("BookingToStation")
+
+  @@index([name])
+  @@index([code])
+  @@index([city])
+  @@map("stations")
+}
+
+model Train {
+  id          String   @id @default(uuid())
+  trainNumber String   @unique
+  trainName   String
+  coachName   String   @default("AC")
+  totalSeats  Int
+  notice      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  seats               Seat[]
+  route               Route?
+  schedules           Schedule[]
+  scheduleInventories ScheduleInventory[]
+  bookings            Booking[]
+
+  @@map("trains")
+}
+
+model Seat {
+  id         String   @id @default(uuid())
+  trainId    String
+  seatNumber Int
+  seatType   SeatType
+  price      Decimal  @db.Decimal(10, 2)
+
+  train Train @relation(fields: [trainId], references: [id], onDelete: Cascade)
+
+  seatInventories  SeatInventory[]
+  seatSegmentLocks SeatSegmentLock[]
+  bookingSeats     BookingSeat[]
+  passengers       Passenger[]
+
+  @@unique([trainId, seatNumber])
+  @@map("seats")
+}
+
+model Route {
+  id      String @id @default(uuid())
+  trainId String @unique
+
+  train         Train          @relation(fields: [trainId], references: [id], onDelete: Cascade)
+  routeStations RouteStation[]
+
+  @@map("routes")
+}
+
+model RouteStation {
+  id                 String  @id @default(uuid())
+  routeId            String
+  stationId          String
+  sequenceNumber     Int
+  arrivalTime        String?
+  departureTime      String?
+  distanceFromOrigin Float   @default(0)
+
+  route   Route   @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  station Station @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@unique([routeId, sequenceNumber])
+  @@unique([routeId, stationId])
+  @@map("route_stations")
+}
+
+model Schedule {
+  id            String         @id @default(uuid())
+  trainId       String
+  departureDate DateTime       @db.Date
+  status        ScheduleStatus @default(ACTIVE)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  train Train @relation(fields: [trainId], references: [id], onDelete: Cascade)
+
+  inventory        ScheduleInventory?
+  seatInventories  SeatInventory[]
+  routeStops       RouteStop[]
+  seatSegmentLocks SeatSegmentLock[]
+  bookings         Booking[]
+
+  @@unique([trainId, departureDate])
+  @@map("schedules")
+}
+
+// ============================================================================
+// Segment-Aware Inventory
+// ============================================================================
+
+enum SeatStatus {
+  AVAILABLE
+  LOCKED
+  BOOKED
+  CANCELLED
+}
+
+model ScheduleInventory {
+  id            String         @id @default(uuid())
+  scheduleId    String         @unique
+  trainId       String
+  trainNumber   String
+  trainName     String
+  departureDate DateTime       @db.Date
+  totalSeats    Int
+  available     Int
+  locked        Int            @default(0)
+  booked        Int            @default(0)
+  status        ScheduleStatus @default(ACTIVE)
+  version       Int            @default(0)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  schedule Schedule        @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  train    Train           @relation(fields: [trainId], references: [id], onDelete: Restrict)
+  seats    SeatInventory[]
+
+  @@index([trainId])
+  @@index([scheduleId, status])
+  @@index([departureDate])
+  @@map("schedule_inventories")
+}
+
+model SeatInventory {
+  id                  String     @id @default(uuid())
+  scheduleInventoryId String
+  scheduleId          String
+  seatId              String
+  seatNumber          Int
+  seatType            SeatType
+  price               Decimal    @db.Decimal(10, 2)
+  status              SeatStatus @default(AVAILABLE)
+  lockedBy            String?
+  lockedAt            DateTime?
+  lockExpiresAt       DateTime?
+  bookingId           String?
+  version             Int        @default(0)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  scheduleInventory ScheduleInventory @relation(fields: [scheduleInventoryId], references: [id], onDelete: Cascade)
+  schedule          Schedule          @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  seat              Seat              @relation(fields: [seatId], references: [id], onDelete: Restrict)
+  booking           Booking?          @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@unique([scheduleId, seatId])
+  @@unique([scheduleId, seatNumber])
+  @@index([scheduleId, status])
+  @@index([lockExpiresAt, status])
+  @@index([bookingId])
+  @@map("seat_inventories")
+}
+
+model RouteStop {
+  id             String @id @default(uuid())
+  scheduleId     String
+  stationId      String
+  stationName    String
+  stationCode    String
+  sequenceNumber Int
+
+  schedule Schedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  station  Station  @relation(fields: [stationId], references: [id], onDelete: Restrict)
+
+  @@unique([scheduleId, stationId])
+  @@unique([scheduleId, sequenceNumber])
+  @@index([scheduleId])
+  @@map("route_stops")
+}
+
+// Per-segment seat lock/booking tracking over half-open interval [fromSeq, toSeq).
+// Non-overlapping invariant is enforced via a PostgreSQL GiST exclusion constraint
+// in migration 0002_pg_extensions_and_constraints.
+model SeatSegmentLock {
+  id            String     @id @default(uuid())
+  scheduleId    String
+  seatId        String
+  fromSeq       Int
+  toSeq         Int
+  status        SeatStatus @default(LOCKED)
+  lockedBy      String?
+  lockedAt      DateTime?
+  lockExpiresAt DateTime?
+  bookingId     String?
+  version       Int        @default(0)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  schedule Schedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  seat     Seat     @relation(fields: [seatId], references: [id], onDelete: Restrict)
+  booking  Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+
+  @@index([scheduleId, seatId])
+  @@index([scheduleId, seatId, status])
+  @@index([lockExpiresAt, status])
+  @@index([bookingId])
+  @@map("seat_segment_locks")
+}
+
+// ============================================================================
+// Bookings & Confirmation Guardrail
+// ============================================================================
+
+enum BookingStatus {
+  PAYMENT_PENDING
+  CONFIRMING
+  CONFIRMED
+  CANCELLING
+  FAILED
+  CANCELLED
+  EXPIRED
+}
+
+model Booking {
+  id             String        @id @default(uuid())
+  pnr            String        @unique
+  userId         String
+  scheduleId     String
+  trainId        String
+  trainNumber    String
+  trainName      String
+  departureDate  DateTime      @db.Date
+  status         BookingStatus @default(PAYMENT_PENDING)
+  totalAmount    Decimal       @default(0) @db.Decimal(10, 2)
+  seatCount      Int
+  fromStationId  String?
+  toStationId    String?
+  fromSeq        Int?
+  toSeq          Int?
+  idempotencyKey String        @unique
+  paymentOrderId String?       @unique
+  lockExpiresAt  DateTime?
+  failureReason  String?
+  version        Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  schedule    Schedule @relation(fields: [scheduleId], references: [id], onDelete: Restrict)
+  train       Train    @relation(fields: [trainId], references: [id], onDelete: Restrict)
+  fromStation Station? @relation("BookingFromStation", fields: [fromStationId], references: [id], onDelete: SetNull)
+  toStation   Station? @relation("BookingToStation", fields: [toStationId], references: [id], onDelete: SetNull)
+
+  seats            BookingSeat[]
+  passengers       Passenger[]
+  seatInventories  SeatInventory[]
+  seatSegmentLocks SeatSegmentLock[]
+  paymentOrders    PaymentOrder[]
+
+  @@index([userId])
+  @@index([scheduleId])
+  @@index([status])
+  @@index([lockExpiresAt, status])
+  @@map("bookings")
+}
+
+model BookingSeat {
+  id         String   @id @default(uuid())
+  bookingId  String
+  seatId     String
+  seatNumber Int
+  seatType   SeatType
+  price      Decimal  @db.Decimal(10, 2)
+  createdAt  DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  seat    Seat    @relation(fields: [seatId], references: [id], onDelete: Restrict)
+
+  @@unique([bookingId, seatId])
+  @@map("booking_seats")
+}
+
+model Passenger {
+  id        String   @id @default(uuid())
+  bookingId String
+  name      String
+  age       Int
+  gender    String
+  seatId    String?
+  createdAt DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  seat    Seat?   @relation(fields: [seatId], references: [id], onDelete: SetNull)
+
+  @@map("passengers")
+}
+
+model BookingConfirmation {
+  id          String    @id @default(uuid())
+  userId      String
+  payloadHash String
+  previewJson Json
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("booking_confirmations")
+}
+
+// ============================================================================
+// Payments, Idempotency, Webhooks & Background Jobs
+// ============================================================================
+
+enum PaymentOrderStatus {
+  CREATED
+  CAPTURED
+  FAILED
+  REFUND_INITIATED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum RefundStatus {
+  INITIATED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum IdempotencyStatus {
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+enum WebhookStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  DEAD
+}
+
+model PaymentOrder {
+  id                    String             @id @default(uuid())
+  bookingId             String
+  userId                String
+  amount                Decimal            @db.Decimal(10, 2)
+  currency              String             @default("INR")
+  status                PaymentOrderStatus @default(CREATED)
+  idempotencyKey        String             @unique
+  gatewayProvider       String             @default("razorpay")
+  gatewayOrderId        String?            @unique
+  gatewayPaymentId      String?            @unique
+  gatewayPaymentLinkId  String?            @unique
+  gatewayPaymentLinkUrl String?
+  gatewaySignature      String?
+  failureReason         String?
+  metadata              Json?
+  version               Int                @default(0)
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  booking   Booking           @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  auditLogs PaymentAuditLog[]
+  refunds   Refund[]
+
+  @@index([bookingId])
+  @@index([userId])
+  @@index([status])
+  @@map("payment_orders")
+}
+
+model Refund {
+  id              String       @id @default(uuid())
+  paymentOrderId  String
+  amount          Decimal      @db.Decimal(10, 2)
+  reason          String?
+  status          RefundStatus @default(INITIATED)
+  idempotencyKey  String       @unique
+  gatewayRefundId String?      @unique
+  failureReason   String?
+  metadata        Json?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  paymentOrder PaymentOrder @relation(fields: [paymentOrderId], references: [id], onDelete: Restrict)
+
+  @@index([paymentOrderId])
+  @@index([status])
+  @@map("refunds")
+}
+
+model PaymentAuditLog {
+  id              String   @id @default(uuid())
+  paymentOrderId  String
+  action          String
+  gatewayResponse Json?
+  metadata        Json?
+  createdAt       DateTime @default(now())
+
+  paymentOrder PaymentOrder @relation(fields: [paymentOrderId], references: [id], onDelete: Restrict)
+
+  @@index([paymentOrderId])
+  @@index([action])
+  @@map("payment_audit_logs")
+}
+
+model IdempotencyRecord {
+  id          String            @id @default(uuid())
+  eventKey    String            @unique
+  status      IdempotencyStatus @default(IN_PROGRESS)
+  response    Json?
+  lockedAt    DateTime?
+  processedAt DateTime          @default(now())
+
+  @@index([eventKey])
+  @@index([status])
+  @@map("idempotency_records")
+}
+
+model WebhookInbox {
+  id              String        @id @default(uuid())
+  provider        String
+  externalEventId String?       @unique
+  eventType       String
+  rawPayload      Json
+  headers         Json?
+  status          WebhookStatus @default(PENDING)
+  error           String?
+  receivedAt      DateTime      @default(now())
+  processedAt     DateTime?
+
+  @@index([provider, status])
+  @@index([receivedAt])
+  @@map("webhook_inbox")
+}
+
+model Job {
+  id            String    @id @default(uuid())
+  type          String
+  payload       Json
+  status        JobStatus @default(PENDING)
+  attempts      Int       @default(0)
+  maxAttempts   Int       @default(5)
+  runAt         DateTime  @default(now())
+  lockedAt      DateTime?
+  lockedBy      String?
+  lastError     String?
+  correlationId String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status, runAt])
+  @@index([type, status])
+  @@map("jobs")
+}

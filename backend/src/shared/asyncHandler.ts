@@ -9,7 +9,7 @@ export type AsyncRequestHandler<
   req: Request<P, ResBody, ReqBody, ReqQuery>,
   res: Response<ResBody>,
   next: NextFunction,
-) => Promise<unknown> | unknown;
+) => unknown;
 
 /**
  * Wraps an async Express handler and forwards any thrown or rejected error to `next`.
