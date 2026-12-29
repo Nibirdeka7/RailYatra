@@ -48,7 +48,7 @@ const allowedOriginHostnames = (() => {
   return configured.length > 0 ? configured : ['localhost', '127.0.0.1', '[::1]'];
 })();
 
-const mcpHandler = createMcpHandler(
+export const mcpHandler = createMcpHandler(
   (ctx) => createRailGenieMcpServer(extractMcpUser(ctx.authInfo)),
   {
     legacy: 'stateless',

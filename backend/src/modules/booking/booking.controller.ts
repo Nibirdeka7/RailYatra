@@ -16,6 +16,8 @@ import type {
   VerifyPaymentInput,
 } from './booking.schemas.js';
 import * as bookingService from './booking.service.js';
+import { bookingEvents } from './bookingEvents.js';
+import { initSseResponse, writeSseEvent, writeSseKeepAlive } from '../agent/streaming/sse.js';
 
 function getUserId(req: Request): string {
   if (!req.user?.id) {
@@ -108,5 +110,41 @@ export const sandboxPay = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     data,
+  });
+});
+
+export const streamBookingEvents = asyncHandler(async (req, res) => {
+  const userId = getUserId(req);
+  const { bookingId } = getValidatedParams<BookingIdParams>(req);
+
+  // Verify ownership and send current snapshot immediately
+  const initialBooking = await bookingService.getBooking(bookingId, userId);
+
+  initSseResponse(res);
+  writeSseEvent(res, 'booking_updated', {
+    bookingId: initialBooking.id,
+    pnr: initialBooking.pnr,
+    status: initialBooking.status,
+    lockExpiresInSeconds: initialBooking.lockExpiresInSeconds,
+    timestamp: new Date().toISOString(),
+  });
+
+  const unsubscribe = bookingEvents.subscribeBooking(bookingId, (event) => {
+    if (event.userId !== userId) {
+      return;
+    }
+    writeSseEvent(res, 'booking_updated', event);
+  });
+
+  const keepAliveTimer = setInterval(() => {
+    writeSseKeepAlive(res);
+  }, 15_000);
+
+  req.on('close', () => {
+    clearInterval(keepAliveTimer);
+    unsubscribe();
+    if (!res.writableEnded && !res.destroyed) {
+      res.end();
+    }
   });
 });

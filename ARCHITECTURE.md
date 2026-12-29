@@ -91,3 +91,34 @@ This is intentionally a **modular monolith** backed by PostgreSQL (Neon). Do **n
 - **CORS Headers**: Explicitly permits `Authorization`, `Content-Type`, `MCP-Protocol-Version`, `Mcp-Method`, `Mcp-Name`, and `x-correlation-id`.
 - **Error Hierarchy**: All operational errors extend `AppError` in `backend/src/shared/errors.ts` with typed `ERROR_CODES`. Internal error details and stack traces are never leaked to clients in production.
 - **Graceful Shutdown**: Both `server.ts` and `worker.ts` handle `SIGTERM` and `SIGINT` cleanly, closing listeners/timers and disconnecting dependencies before exit.
+
+---
+
+## `modules/agent/` Folder Convention & Dependency Rules
+
+The LangGraph.js conversational booking agent uses a strict layered module layout under `backend/src/modules/agent/`:
+
+```text
+modules/agent/
+├── index.ts              # Public barrel (routers, graph builder, service, types)
+├── agent.routes.ts       # Express routes (/api/chat, /api/chat/:conversationId, booking SSE)
+├── agent.controller.ts   # Thin HTTP/SSE controllers (auth context, AbortController)
+├── agent.service.ts      # Orchestrates turns, checkpointer setup, ownership & usage logging
+├── agent.schemas.ts      # Zod v4 schemas + SSE envelope types
+├── graph.ts              # Declarative StateGraph wiring only (nodes, edges, checkpointer)
+├── state/                # LangGraph Annotation.Root schema & pure state helpers
+├── prompts/              # Pure English/Hinglish system prompt modules + IST prompt builder
+├── guardrails/           # Pure confirmation & loop-cap guards (enforced in code)
+├── nodes/                # Dependency-injected node factories
+├── edges/                # Pure conditional edge routers
+├── mcp/                  # In-process @modelcontextprotocol/client wrapper & tool adapter
+├── llm/                  # Bedrock Converse factory + pure token pricing/cost helpers
+├── persistence/          # PostgresSaver (schema: "langgraph") + thread ownership checks
+└── streaming/            # Typed SSE serializer, keep-alive, and event mappers
+```
+
+Dependency rules:
+- `state/`, `prompts/`, `guardrails/`, and `llm/pricing.ts` remain **pure** (no imports from `nodes/`, `graph.ts`, or Express controllers).
+- `graph.ts` stays strictly declarative — no inline prompts, Bedrock SDK setup, raw SSE writes, or tool execution logic.
+- Node factories accept injected dependencies (`getModel`, `getMcpSession`, `emit`, `now`) so nodes and edges can be unit-tested without AWS or HTTP calls.
+- Reuse shared utilities (`src/shared/errors.ts`, `src/shared/promptSanitizer.ts`) instead of duplicating them.

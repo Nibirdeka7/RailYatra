@@ -9,6 +9,7 @@ import {
   logger,
 } from './config/index.js';
 import { closeMcpHandler, mcpRouter } from './mcp/mcp.routes.js';
+import { agentRouter, disconnectCheckpointer } from './modules/agent/index.js';
 import { authRouter, evalTokenRouter } from './modules/auth/auth.routes.js';
 import { bookingRouter } from './modules/booking/booking.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
@@ -72,7 +73,8 @@ export function createApp(): express.Express {
   // Remote stateless MCP server (2026-07-28 spec, SDK v2)
   app.use('/mcp', mcpRouter);
 
-  // Agent and SSE endpoints will be mounted here next.
+  // Stateful conversational AI agent (LangGraph.js + AWS Bedrock) with SSE streaming
+  app.use('/api/chat', agentRouter);
 
   app.use(notFound);
   app.use(errorHandler);
@@ -108,7 +110,12 @@ function shutdown(signal: NodeJS.Signals): void {
       }
 
       try {
-        await Promise.all([closeMcpHandler(), disconnectDatabase(), disconnectRedis()]);
+        await Promise.all([
+          closeMcpHandler(),
+          disconnectCheckpointer(),
+          disconnectDatabase(),
+          disconnectRedis(),
+        ]);
         logger.info('HTTP server and dependencies closed cleanly');
         process.exit(closeErr ? 1 : 0);
       } catch (err) {

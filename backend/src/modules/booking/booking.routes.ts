@@ -61,3 +61,10 @@ bookingRouter.post(
   validate({ params: bookingIdParamsSchema }),
   bookingController.sandboxPay,
 );
+
+bookingRouter.get(
+  '/:bookingId/events',
+  userRouteRateLimit({ max: 60, windowMs: 15 * 60 * 1000, keyPrefix: 'booking-events' }),
+  validate({ params: bookingIdParamsSchema }),
+  bookingController.streamBookingEvents,
+);
