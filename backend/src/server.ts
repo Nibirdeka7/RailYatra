@@ -8,6 +8,7 @@ import {
   env,
   logger,
 } from './config/index.js';
+import { closeMcpHandler, mcpRouter } from './mcp/mcp.routes.js';
 import { authRouter, evalTokenRouter } from './modules/auth/auth.routes.js';
 import { bookingRouter } from './modules/booking/booking.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
@@ -68,7 +69,10 @@ export function createApp(): express.Express {
   // Top-level eval route (returns 404 unless ENABLE_EVAL_TOKEN_ROUTE=true and NODE_ENV!==production)
   app.use('/api/eval', evalTokenRouter);
 
-  // Agent, /mcp, and SSE endpoints will be mounted here next.
+  // Remote stateless MCP server (2026-07-28 spec, SDK v2)
+  app.use('/mcp', mcpRouter);
+
+  // Agent and SSE endpoints will be mounted here next.
 
   app.use(notFound);
   app.use(errorHandler);
@@ -104,7 +108,7 @@ function shutdown(signal: NodeJS.Signals): void {
       }
 
       try {
-        await Promise.all([disconnectDatabase(), disconnectRedis()]);
+        await Promise.all([closeMcpHandler(), disconnectDatabase(), disconnectRedis()]);
         logger.info('HTTP server and dependencies closed cleanly');
         process.exit(closeErr ? 1 : 0);
       } catch (err) {

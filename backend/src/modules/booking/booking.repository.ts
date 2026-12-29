@@ -25,6 +25,18 @@ export async function findBookingById(bookingId: string, db: DbClient = prisma) 
           gatewayPaymentLinkUrl: true,
           amount: true,
           currency: true,
+          refunds: {
+            orderBy: { createdAt: 'desc' },
+            select: {
+              id: true,
+              status: true,
+              amount: true,
+              reason: true,
+              gatewayRefundId: true,
+              createdAt: true,
+              updatedAt: true,
+            },
+          },
         },
       },
     },

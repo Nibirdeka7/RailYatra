@@ -528,6 +528,12 @@ export async function getBooking(bookingId: string, userId: string) {
     throw new NotFoundError('Booking not found', ERROR_CODES.BOOKING_NOT_FOUND);
   }
 
+  const latestOrder = booking.paymentOrders[0] ?? null;
+  const lockExpiresInSeconds =
+    booking.status === BookingStatus.PAYMENT_PENDING && booking.lockExpiresAt
+      ? Math.max(0, Math.floor((booking.lockExpiresAt.getTime() - Date.now()) / 1000))
+      : null;
+
   return {
     id: booking.id,
     pnr: booking.pnr,
@@ -544,13 +550,29 @@ export async function getBooking(bookingId: string, userId: string) {
     fromSeq: booking.fromSeq,
     toSeq: booking.toSeq,
     paymentOrderId: booking.paymentOrderId,
-    paymentOrder: booking.paymentOrders[0]
+    paymentOrder: latestOrder
       ? {
-          ...booking.paymentOrders[0],
-          amount: booking.paymentOrders[0].amount.toString(),
+          id: latestOrder.id,
+          status: latestOrder.status,
+          gatewayOrderId: latestOrder.gatewayOrderId,
+          gatewayPaymentId: latestOrder.gatewayPaymentId,
+          gatewayPaymentLinkId: latestOrder.gatewayPaymentLinkId,
+          gatewayPaymentLinkUrl: latestOrder.gatewayPaymentLinkUrl,
+          amount: latestOrder.amount.toString(),
+          currency: latestOrder.currency,
+          refunds: latestOrder.refunds.map((r) => ({
+            id: r.id,
+            status: r.status,
+            amount: r.amount.toString(),
+            reason: r.reason,
+            gatewayRefundId: r.gatewayRefundId,
+            createdAt: r.createdAt,
+            updatedAt: r.updatedAt,
+          })),
         }
       : null,
     lockExpiresAt: booking.lockExpiresAt,
+    lockExpiresInSeconds,
     failureReason: booking.failureReason,
     seats: booking.seats.map((s) => ({
       seatId: s.seatId,
