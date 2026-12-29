@@ -1,0 +1,98 @@
+import express from 'express';
+import helmet from 'helmet';
+import {
+  checkDatabaseHealth,
+  disconnectDatabase,
+  disconnectRedis,
+  env,
+  logger,
+} from './config/index.js';
+import {
+  asyncHandler,
+  correlationIdMiddleware,
+  corsMiddleware,
+  errorHandler,
+  notFound,
+  reqLogger,
+} from './shared/index.js';
+
+export function createApp(): express.Express {
+  const app = express();
+
+  app.disable('x-powered-by');
+  app.use(helmet());
+  app.use(correlationIdMiddleware);
+  app.use(corsMiddleware);
+  app.use(reqLogger);
+
+  // Raw-body webhook routes will be mounted here before express.json() in the payment module.
+  app.use(express.json({ limit: '1mb' }));
+
+  app.get(
+    '/health',
+    asyncHandler(async (_req, res) => {
+      const db = await checkDatabaseHealth();
+      const healthy = db.status === 'ok' || db.status === 'stub';
+
+      res.status(healthy ? 200 : 503).json({
+        success: healthy,
+        service: 'rail-genie-backend',
+        status: healthy ? 'ok' : 'degraded',
+        uptimeSeconds: Math.floor(process.uptime()),
+        timestamp: new Date().toISOString(),
+        checks: {
+          database: db,
+        },
+      });
+    }),
+  );
+
+  // Module routes, /mcp, and SSE endpoints will be mounted here in subsequent steps.
+
+  app.use(notFound);
+  app.use(errorHandler);
+
+  return app;
+}
+
+const app = createApp();
+const server = app.listen(env.PORT, () => {
+  logger.info({ port: env.PORT, env: env.NODE_ENV }, 'HTTP server started');
+});
+
+let isShuttingDown = false;
+
+function shutdown(signal: NodeJS.Signals): void {
+  if (isShuttingDown) {
+    return;
+  }
+  isShuttingDown = true;
+
+  logger.info({ signal }, 'graceful shutdown initiated');
+
+  const forceExitTimer = setTimeout(() => {
+    logger.error('graceful shutdown timed out; forcing exit');
+    process.exit(1);
+  }, 10_000);
+  forceExitTimer.unref();
+
+  server.close((closeErr) => {
+    void (async () => {
+      if (closeErr) {
+        logger.error({ err: closeErr }, 'error while closing HTTP server');
+      }
+
+      try {
+        await Promise.all([disconnectDatabase(), disconnectRedis()]);
+        logger.info('HTTP server and dependencies closed cleanly');
+        process.exit(closeErr ? 1 : 0);
+      } catch (err) {
+        logger.error({ err }, 'error while disconnecting dependencies');
+        process.exit(1);
+      }
+    })();
+  });
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

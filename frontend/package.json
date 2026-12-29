@@ -1,0 +1,13 @@
+{
+  "name": "rail-genie-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Rail Genie frontend (React, TypeScript, Vite, Tailwind CSS, Zustand) — built in Prompt 7",
+  "scripts": {
+    "dev": "node -e \"console.log('Frontend scaffold placeholder — built in Prompt 7')\"",
+    "build": "node -e \"console.log('Frontend build placeholder — built in Prompt 7')\"",
+    "lint": "node -e \"console.log('Frontend lint placeholder — built in Prompt 7')\"",
+    "format": "node -e \"console.log('Frontend format placeholder — built in Prompt 7')\""
+  }
+}
