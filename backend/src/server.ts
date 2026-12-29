@@ -9,7 +9,10 @@ import {
   logger,
 } from './config/index.js';
 import { authRouter, evalTokenRouter } from './modules/auth/auth.routes.js';
+import { bookingRouter } from './modules/booking/booking.routes.js';
 import { catalogRouter } from './modules/catalog/catalog.routes.js';
+import { inventoryRouter } from './modules/inventory/inventory.routes.js';
+import { paymentRouter, paymentWebhookRouter } from './modules/payment/payment.routes.js';
 import { searchRouter } from './modules/search/search.routes.js';
 import {
   asyncHandler,
@@ -30,7 +33,9 @@ export function createApp(): express.Express {
   app.use(cookieParser());
   app.use(reqLogger);
 
-  // Raw-body webhook routes will be mounted here before express.json() in the payment module.
+  // Raw-body webhook routes MUST be mounted before express.json() for HMAC signature checks.
+  app.use('/api/payments', paymentWebhookRouter);
+
   app.use(express.json({ limit: '1mb' }));
 
   app.get(
@@ -56,11 +61,14 @@ export function createApp(): express.Express {
   app.use('/api/users', authRouter);
   app.use('/api/admins', catalogRouter);
   app.use('/api/search', searchRouter);
+  app.use('/api/inventory', inventoryRouter);
+  app.use('/api/bookings', bookingRouter);
+  app.use('/api/payments', paymentRouter);
 
   // Top-level eval route (returns 404 unless ENABLE_EVAL_TOKEN_ROUTE=true and NODE_ENV!==production)
   app.use('/api/eval', evalTokenRouter);
 
-  // Booking, payment, notifications, agent, /mcp, and SSE endpoints will be mounted here next.
+  // Agent, /mcp, and SSE endpoints will be mounted here next.
 
   app.use(notFound);
   app.use(errorHandler);

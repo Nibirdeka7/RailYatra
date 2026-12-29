@@ -179,7 +179,7 @@ export async function createSchedule(input: CreateScheduleInput) {
       },
       tx,
     );
-  });
+  }, { maxWait: 5_000, timeout: 15_000 });
 
   logger.info(
     {
@@ -208,7 +208,7 @@ export async function cancelSchedule(scheduleId: string, correlationId?: string)
 
   const result = await prisma.$transaction(async (tx) => {
     return catalogRepo.cancelScheduleAtomically(scheduleId, correlationId, tx);
-  });
+  }, { maxWait: 5_000, timeout: 15_000 });
 
   logger.info(
     {

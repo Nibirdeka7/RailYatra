@@ -380,60 +380,137 @@ async function seedTrainsAndSchedules(
   stationMap: Map<string, { id: string; name: string; code: string }>,
 ): Promise<void> {
   const scheduleDays = 14;
+  const departureDates: Date[] = [];
+  for (let dayOffset = 0; dayOffset < scheduleDays; dayOffset++) {
+    departureDates.push(getUtcDateOnly(dayOffset));
+  }
+  const departureDateKeys = new Set(departureDates.map((d) => d.toISOString().slice(0, 10)));
+
+  // Prefetch existing trains, seats, routes, and schedules outside any transaction
+  // to minimize round-trips over high-latency connections (e.g. Neon).
+  const existingTrains = await prisma.train.findMany({
+    where: { trainNumber: { in: TRAINS.map((t) => t.trainNumber) } },
+    include: {
+      seats: true,
+      route: {
+        include: { routeStations: true },
+      },
+    },
+  });
+  const trainByNumber = new Map(existingTrains.map((tr) => [tr.trainNumber, tr]));
+
+  const existingSchedules = await prisma.schedule.findMany({
+    where: {
+      departureDate: { in: departureDates },
+    },
+    include: { inventory: true },
+  });
+  const scheduleByTrainAndDate = new Map(
+    existingSchedules.map((s) => [`${s.trainId}:${s.departureDate.toISOString().slice(0, 10)}`, s]),
+  );
+
   let schedulesCreated = 0;
+  let inventoriesInitialized = 0;
 
   for (const t of TRAINS) {
-    const train = await prisma.train.upsert({
-      where: { trainNumber: t.trainNumber },
-      update: {
-        trainName: t.trainName,
-        coachName: t.coachName,
-        totalSeats: t.totalSeats,
-        notice: t.notice,
-      },
-      create: {
-        trainNumber: t.trainNumber,
-        trainName: t.trainName,
-        coachName: t.coachName,
-        totalSeats: t.totalSeats,
-        notice: t.notice,
-      },
-    });
+    const existingTrain = trainByNumber.get(t.trainNumber);
+    const trainNeedsUpdate =
+      !existingTrain ||
+      existingTrain.trainName !== t.trainName ||
+      existingTrain.coachName !== t.coachName ||
+      existingTrain.totalSeats !== t.totalSeats ||
+      existingTrain.notice !== t.notice;
 
-    // Upsert seats (covers all 5 SeatTypes across 20–32 seats)
-    const seatRecords: Seat[] = [];
+    const train = trainNeedsUpdate
+      ? await prisma.train.upsert({
+          where: { trainNumber: t.trainNumber },
+          update: {
+            trainName: t.trainName,
+            coachName: t.coachName,
+            totalSeats: t.totalSeats,
+            notice: t.notice,
+          },
+          create: {
+            trainNumber: t.trainNumber,
+            trainName: t.trainName,
+            coachName: t.coachName,
+            totalSeats: t.totalSeats,
+            notice: t.notice,
+          },
+        })
+      : existingTrain;
+
+    // Bulk-create missing seats and update only drifted ones
+    const existingSeatByNumber = new Map(
+      (existingTrain?.seats ?? []).map((seat) => [seat.seatNumber, seat]),
+    );
+    const missingSeats: Prisma.SeatCreateManyInput[] = [];
+    const seatUpdates: Array<{ seatId: string; seatType: SeatType; price: Prisma.Decimal }> = [];
+
     for (let seatNumber = 1; seatNumber <= t.totalSeats; seatNumber++) {
       const seatType = SEAT_TYPE_PATTERN[(seatNumber - 1) % SEAT_TYPE_PATTERN.length]!;
       const price = toMoneyDecimal(t.baseFare + SEAT_PRICE_SURCHARGE[seatType]);
-      const seat = await prisma.seat.upsert({
-        where: {
-          trainId_seatNumber: {
-            trainId: train.id,
-            seatNumber,
-          },
-        },
-        update: { seatType, price },
-        create: {
+      const existingSeat = existingSeatByNumber.get(seatNumber);
+
+      if (!existingSeat) {
+        missingSeats.push({
           trainId: train.id,
           seatNumber,
           seatType,
           price,
-        },
-      });
-      seatRecords.push(seat);
+        });
+      } else if (existingSeat.seatType !== seatType || !existingSeat.price.equals(price)) {
+        seatUpdates.push({ seatId: existingSeat.id, seatType, price });
+      }
     }
 
-    // Upsert route & ordered route stations
-    const route = await prisma.route.upsert({
-      where: { trainId: train.id },
-      update: {},
-      create: { trainId: train.id },
-    });
+    if (missingSeats.length > 0) {
+      await prisma.seat.createMany({ data: missingSeats, skipDuplicates: true });
+    }
+    if (seatUpdates.length > 0) {
+      await Promise.all(
+        seatUpdates.map((u) =>
+          prisma.seat.update({
+            where: { id: u.seatId },
+            data: { seatType: u.seatType, price: u.price },
+          }),
+        ),
+      );
+    }
+
+    const seatRecords: Seat[] =
+      missingSeats.length > 0 || seatUpdates.length > 0 || !existingTrain
+        ? await prisma.seat.findMany({
+            where: { trainId: train.id },
+            orderBy: { seatNumber: 'asc' },
+          })
+        : existingTrain.seats;
+
+    // Ensure route and bulk-sync route stations
+    const route =
+      existingTrain?.route ??
+      (await prisma.route.upsert({
+        where: { trainId: train.id },
+        update: {},
+        create: { trainId: train.id },
+      }));
 
     const resolvedStops: Array<{
       station: { id: string; name: string; code: string };
       sequenceNumber: number;
     }> = [];
+    const existingRouteStopBySeq = new Map(
+      (existingTrain?.route?.routeStations ?? []).map((rs) => [rs.sequenceNumber, rs]),
+    );
+    const missingRouteStations: Prisma.RouteStationCreateManyInput[] = [];
+    const routeStationUpdates: Array<{
+      id: string;
+      stationId: string;
+      arrivalTime: string | null;
+      departureTime: string | null;
+      distanceFromOrigin: number;
+    }> = [];
+
     for (let idx = 0; idx < t.stops.length; idx++) {
       const stop = t.stops[idx]!;
       const station = stationMap.get(stop.code);
@@ -442,111 +519,179 @@ async function seedTrainsAndSchedules(
       }
 
       const sequenceNumber = idx + 1;
-      await prisma.routeStation.upsert({
-        where: {
-          routeId_sequenceNumber: {
-            routeId: route.id,
-            sequenceNumber,
-          },
-        },
-        update: {
-          stationId: station.id,
-          arrivalTime: stop.arrivalTime,
-          departureTime: stop.departureTime,
-          distanceFromOrigin: stop.distanceFromOrigin,
-        },
-        create: {
+      const existingRs = existingRouteStopBySeq.get(sequenceNumber);
+
+      if (!existingRs) {
+        missingRouteStations.push({
           routeId: route.id,
           stationId: station.id,
           sequenceNumber,
           arrivalTime: stop.arrivalTime,
           departureTime: stop.departureTime,
           distanceFromOrigin: stop.distanceFromOrigin,
-        },
-      });
+        });
+      } else if (
+        existingRs.stationId !== station.id ||
+        existingRs.arrivalTime !== stop.arrivalTime ||
+        existingRs.departureTime !== stop.departureTime ||
+        existingRs.distanceFromOrigin !== stop.distanceFromOrigin
+      ) {
+        routeStationUpdates.push({
+          id: existingRs.id,
+          stationId: station.id,
+          arrivalTime: stop.arrivalTime,
+          departureTime: stop.departureTime,
+          distanceFromOrigin: stop.distanceFromOrigin,
+        });
+      }
 
       resolvedStops.push({ station, sequenceNumber });
     }
 
-    // Seed active schedules + inventory + route stops for next 14 days inside transactions
-    for (let dayOffset = 0; dayOffset < scheduleDays; dayOffset++) {
-      const departureDate = getUtcDateOnly(dayOffset);
-
-      const created = await prisma.$transaction(async (tx) => {
-        const existingSchedule = await tx.schedule.findUnique({
-          where: {
-            trainId_departureDate: {
-              trainId: train.id,
-              departureDate,
-            },
-          },
-          include: { inventory: true },
-        });
-
-        const schedule =
-          existingSchedule ??
-          (await tx.schedule.create({
+    if (missingRouteStations.length > 0) {
+      await prisma.routeStation.createMany({ data: missingRouteStations, skipDuplicates: true });
+    }
+    if (routeStationUpdates.length > 0) {
+      await Promise.all(
+        routeStationUpdates.map((u) =>
+          prisma.routeStation.update({
+            where: { id: u.id },
             data: {
+              stationId: u.stationId,
+              arrivalTime: u.arrivalTime,
+              departureTime: u.departureTime,
+              distanceFromOrigin: u.distanceFromOrigin,
+            },
+          }),
+        ),
+      );
+    }
+
+    // Bulk-create any missing schedules for the next 14 days outside the transaction
+    const missingScheduleRows: Prisma.ScheduleCreateManyInput[] = [];
+    for (const departureDate of departureDates) {
+      const key = `${train.id}:${departureDate.toISOString().slice(0, 10)}`;
+      if (!scheduleByTrainAndDate.has(key)) {
+        missingScheduleRows.push({
+          trainId: train.id,
+          departureDate,
+          status: ScheduleStatus.ACTIVE,
+        });
+      }
+    }
+
+    if (missingScheduleRows.length > 0) {
+      const createdResult = await prisma.schedule.createMany({
+        data: missingScheduleRows,
+        skipDuplicates: true,
+      });
+      schedulesCreated += createdResult.count;
+    }
+
+    // Fetch only schedules for this train that need inventory initialization
+    const trainSchedules =
+      missingScheduleRows.length > 0
+        ? await prisma.schedule.findMany({
+            where: {
               trainId: train.id,
-              departureDate,
-              status: ScheduleStatus.ACTIVE,
+              departureDate: { in: departureDates },
             },
             include: { inventory: true },
-          }));
+          })
+        : existingSchedules.filter(
+            (s) =>
+              s.trainId === train.id &&
+              departureDateKeys.has(s.departureDate.toISOString().slice(0, 10)),
+          );
 
-        if (schedule.inventory) {
-          return false;
-        }
+    const schedulesNeedingInventory = trainSchedules.filter((s) => !s.inventory);
+    if (schedulesNeedingInventory.length === 0) {
+      continue;
+    }
 
-        const scheduleInventory = await tx.scheduleInventory.create({
-          data: {
+    // Initialize ScheduleInventory, SeatInventory, and RouteStop in ONE bulk transaction per train
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.scheduleInventory.createMany({
+          data: schedulesNeedingInventory.map((schedule) => ({
             scheduleId: schedule.id,
             trainId: train.id,
             trainNumber: train.trainNumber,
             trainName: train.trainName,
-            departureDate,
+            departureDate: schedule.departureDate,
             totalSeats: seatRecords.length,
             available: seatRecords.length,
             locked: 0,
             booked: 0,
             status: ScheduleStatus.ACTIVE,
+          })),
+          skipDuplicates: true,
+        });
+
+        const inventoryRows = await tx.scheduleInventory.findMany({
+          where: {
+            scheduleId: { in: schedulesNeedingInventory.map((s) => s.id) },
           },
+          select: { id: true, scheduleId: true },
         });
+        const invIdByScheduleId = new Map(inventoryRows.map((inv) => [inv.scheduleId, inv.id]));
 
-        await tx.seatInventory.createMany({
-          data: seatRecords.map((seat) => ({
-            scheduleInventoryId: scheduleInventory.id,
-            scheduleId: schedule.id,
-            seatId: seat.id,
-            seatNumber: seat.seatNumber,
-            seatType: seat.seatType,
-            price: seat.price,
-            status: SeatStatus.AVAILABLE,
-          })),
-          skipDuplicates: true,
-        });
+        const seatInventoryData: Prisma.SeatInventoryCreateManyInput[] = [];
+        const routeStopData: Prisma.RouteStopCreateManyInput[] = [];
 
-        await tx.routeStop.createMany({
-          data: resolvedStops.map(({ station, sequenceNumber }) => ({
-            scheduleId: schedule.id,
-            stationId: station.id,
-            stationName: station.name,
-            stationCode: station.code,
-            sequenceNumber,
-          })),
-          skipDuplicates: true,
-        });
+        for (const schedule of schedulesNeedingInventory) {
+          const scheduleInventoryId = invIdByScheduleId.get(schedule.id);
+          if (!scheduleInventoryId) {
+            continue;
+          }
 
-        return true;
-      });
+          for (const seat of seatRecords) {
+            seatInventoryData.push({
+              scheduleInventoryId,
+              scheduleId: schedule.id,
+              seatId: seat.id,
+              seatNumber: seat.seatNumber,
+              seatType: seat.seatType,
+              price: seat.price,
+              status: SeatStatus.AVAILABLE,
+            });
+          }
 
-      if (created) {
-        schedulesCreated++;
-      }
-    }
+          for (const { station, sequenceNumber } of resolvedStops) {
+            routeStopData.push({
+              scheduleId: schedule.id,
+              stationId: station.id,
+              stationName: station.name,
+              stationCode: station.code,
+              sequenceNumber,
+            });
+          }
+        }
+
+        if (seatInventoryData.length > 0) {
+          await tx.seatInventory.createMany({
+            data: seatInventoryData,
+            skipDuplicates: true,
+          });
+        }
+
+        if (routeStopData.length > 0) {
+          await tx.routeStop.createMany({
+            data: routeStopData,
+            skipDuplicates: true,
+          });
+        }
+      },
+      { maxWait: 10_000, timeout: 30_000 },
+    );
+
+    inventoriesInitialized += schedulesNeedingInventory.length;
   }
 
-  logger.info({ trains: TRAINS.length, schedulesCreated }, 'seeded trains, routes, and schedules');
+  logger.info(
+    { trains: TRAINS.length, schedulesCreated, inventoriesInitialized },
+    'seeded trains, routes, and schedules',
+  );
 }
 
 async function main(): Promise<void> {
