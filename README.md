@@ -22,11 +22,7 @@
 
 ## Product Preview
 
-![Rail Yatra end-to-end walkthrough](docs/assets/demo_video.mp4)
-
-![Rail Yatra Assistant Preview](docs/assets/preview-assistant.png)
-
-*Booking Assistant handling a multi-step booking request with a collapsed 5-tool sanitized trace pill, structured itinerary summary for Howrah Rajdhani Express (12301), inline preview card with senior berth suggestions and countdown, Confirm and hold seats action, and per-turn token and latency caption.*
+![Rail Yatra end-to-end walkthrough](docs/assets/demo.gif)
 
 
 ---
