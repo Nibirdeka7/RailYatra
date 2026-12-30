@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, MessageSquare } from 'lucide-react';
 import { bookingApi } from '../api/booking.api';
 import { SearchForm } from '../components/search/SearchForm';
 import { StatusBadge } from '../components/ui';
@@ -64,16 +64,19 @@ export function HomePage() {
         <button
           type="button"
           onClick={handleAskSuggestion}
-          className="group flex w-full items-center justify-between gap-3 rounded-xl border border-[#E3E7ED] bg-white px-4 py-2.5 text-left text-xs transition-colors hover:border-[#C7D2FE] hover:bg-[#EEF2FF]/40 cursor-pointer"
+          className="group flex w-full items-center justify-between gap-3 rounded-xl border border-[#E3E7ED] bg-white px-4 py-2.5 text-left text-xs transition-colors hover:border-[#CBD2DC] hover:bg-[#F1F3F6]/60 cursor-pointer"
         >
           <span className="flex min-w-0 items-center gap-2 text-[#475467]">
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#4F46E5]" strokeWidth={1.75} />
+            <MessageSquare className="h-3.5 w-3.5 shrink-0 text-[#475467]" strokeWidth={1.75} />
             <span className="truncate">
-              Or ask Rail Genie — <span className="text-[#0B1220]">&ldquo;Lower berth from Delhi to Kanpur tomorrow&rdquo;</span>
+              Prefer to type? Open booking assistant —{' '}
+              <span className="text-[#0B1220]">
+                &ldquo;Lower berth from Delhi to Kanpur tomorrow&rdquo;
+              </span>
             </span>
           </span>
           <ArrowRight
-            className="h-3.5 w-3.5 shrink-0 text-[#667085] transition-transform group-hover:translate-x-0.5 group-hover:text-[#4F46E5]"
+            className="h-3.5 w-3.5 shrink-0 text-[#667085] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1D4ED8]"
             strokeWidth={1.75}
           />
         </button>

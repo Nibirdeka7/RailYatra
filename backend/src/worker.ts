@@ -174,6 +174,35 @@ async function dispatchJob(job: ClaimedJobRow): Promise<void> {
   }
 }
 
+function formatJobError(err: unknown): string {
+  if (err instanceof Error) {
+    return err.message;
+  }
+  if (typeof err === 'object' && err !== null) {
+    const rec = err as { error?: { description?: unknown }; message?: unknown };
+    if (typeof rec.error?.description === 'string') {
+      return rec.error.description;
+    }
+    if (typeof rec.message === 'string') {
+      return rec.message;
+    }
+    try {
+      return JSON.stringify(err);
+    } catch {
+      return 'Unknown object error';
+    }
+  }
+  return String(err);
+}
+
+function isNonRetryableError(err: unknown): boolean {
+  if (typeof err === 'object' && err !== null && 'statusCode' in err) {
+    const status = (err as { statusCode?: unknown }).statusCode;
+    return status === 401 || status === 403;
+  }
+  return false;
+}
+
 async function runJobsPoll(): Promise<void> {
   if (isShuttingDown) {
     return;
@@ -200,8 +229,9 @@ async function runJobsPoll(): Promise<void> {
         },
       });
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : String(err);
-      const isDead = job.attempts >= job.maxAttempts;
+      const errorMessage = formatJobError(err);
+      const nonRetryable = isNonRetryableError(err);
+      const isDead = nonRetryable || job.attempts >= job.maxAttempts;
       const backoffSec = Math.min(2 ** job.attempts * 5, 300);
 
       await prisma.job.update({
@@ -222,6 +252,7 @@ async function runJobsPoll(): Promise<void> {
           attempts: job.attempts,
           maxAttempts: job.maxAttempts,
           isDead,
+          nonRetryable,
           err: errorMessage,
         },
         isDead ? 'job moved to DEAD status' : 'job failed; scheduled retry',

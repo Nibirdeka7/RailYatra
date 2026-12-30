@@ -1,122 +1,210 @@
-# Rail Genie
+# Rail Yatra
 
-Production-ready TypeScript modular monolith for Indian Railways search, segment-aware seat inventory, transactional bookings, Razorpay/sandbox payments, remote stateless **MCP v2 (`2026-07-28`)**, **LangGraph.js + AWS Bedrock** conversational agent (English & Hinglish), and a React + Vite + Tailwind CSS frontend.
+![TypeScript](https://img.shields.io/badge/TypeScript-5.8-0B1220?style=for-the-badge&logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22%2B-047857?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5.1-0B1220?style=for-the-badge&logo=express&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-7.10-1D4ED8?style=for-the-badge&logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pg__trgm_%2B_btree__gist-1D4ED8?style=for-the-badge&logo=postgresql&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP_v2-2026--07--28-0B1220?style=for-the-badge)
+![LangGraph.js](https://img.shields.io/badge/LangGraph.js-1.8-475467?style=for-the-badge)
+![AWS Bedrock](https://img.shields.io/badge/AWS_Bedrock-Converse-B45309?style=for-the-badge&logo=amazonaws&logoColor=white)
+![React](https://img.shields.io/badge/React-19.1-1D4ED8?style=for-the-badge&logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6.3-0B1220?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.3-1D4ED8?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![Razorpay](https://img.shields.io/badge/Razorpay-2.9-047857?style=for-the-badge)
+![Zod](https://img.shields.io/badge/Zod-v4.0-0B1220?style=for-the-badge)
+![Vitest](https://img.shields.io/badge/Vitest-5.1-047857?style=for-the-badge&logo=vitest&logoColor=white)
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for strict engineering rules and module layout.
+**Rail Yatra** is an AI-native railway booking platform built for English and Hinglish travel workflows. Search trains with typo-tolerant station lookup, inspect live segment-aware berths, and book either through the built-in **LangGraph.js + AWS Bedrock** booking assistant (`/assistant` & `⌘K` drawer) or directly from external AI clients (**Claude.ai**, **Cursor**, **MCP Inspector**) over a stateless **MCP v2 (`2026-07-28`)** server. Every conversational and MCP mutation is enforced by deterministic code-level guardrails and a zero-Docker TypeScript modular monolith backed by PostgreSQL ACID segment locks.
 
 ---
 
-## Local Zero-Docker Setup
+## Product Preview
+
+Watch the end-to-end walkthrough:
+
+![Rail Yatra Assistant End-to-End Walkthrough](docs/assets/demo.gif)
+
+
+
+---
+
+## Architecture Overview
+
+![Rail Yatra Architecture](docs/assets/architecture-overview.svg)
+
+---
+
+## AI Agent & Stateless MCP v2 (`/mcp`)
+
+![Agent Orchestration Flow](docs/assets/agent-orchestration-flow.svg)
+
+![MCP Tool Surface](docs/assets/mcp-tool-surface.svg)
+
+Both the built-in LangGraph.js agent (via in-process `@modelcontextprotocol/client`) and external MCP clients invoke the **exact same 8 thin tool adapters** behind `POST /mcp` (`legacy: 'stateless'`, no `Mcp-Session-Id`, Host/Origin checks, Bearer JWT or `rg_pat_` auth, and `120 req/min` `(userId, Mcp-Name)` rate limiting):
+
+| Tool | Tier | Guardrail | Backing Service |
+| --- | --- | --- | --- |
+| `autocomplete_stations` | Read-only · idempotent | Zod v4 query bounds (`1..80` chars, max `20`) | `searchService.autocompleteStations` |
+| `search_trains` | Read-only · idempotent | `promptSanitizer` on `notice` (`sanitizedFlag`) | `searchService.searchTrains` |
+| `get_available_seats` | Read-only · idempotent | Requires paired `fromSeq < toSeq` when set | `inventoryService.getSeats` |
+| `preview_booking` | Read-only hint (mints handle) | `1..6` pax, ages `1..120`, senior `60+` berth hint, 5-min SHA-256 `confirmationId` | `bookingService.previewBooking` |
+| `create_booking` | Mutating · idempotent | Required single-use `confirmationId` + `confirmationGate` + auth `userId` | `bookingService.createBooking` |
+| `get_booking_details` | Read-only · idempotent | Scoped strictly to verified `userId` | `bookingService.getBooking` |
+| `list_my_bookings` | Read-only · idempotent | Scoped strictly to verified `userId` (max `50`/page) | `bookingService.listUserBookings` |
+| `cancel_booking` | Destructive | Requires `confirmCancellation: true` + explicit affirmative reply | `bookingService.cancelBooking` |
+
+![Rail Yatra MCP API Keys Settings](docs/assets/preview-settings-mcp.png)
+
+*Self-service **Connect MCP clients** panel in `/settings` providing ready-to-copy JSON configurations for Cursor, Claude.ai, and MCP Inspector using user-scoped `rg_pat_` personal access tokens.*
+
+---
+
+## Concurrency & Segment Seat-Hold Proof
+
+![Segment Booking and Concurrency](docs/assets/segment-booking-and-concurrency.svg)
+
+| User 1 — Seats 7 & 8 Booked / Held | User 2 — Same Seats Blocked |
+| :---: | :---: |
+| ![User 1 booked seats 7 and 8](docs/assets/user1bookedseat7and8.png) | ![User 2 blocked from booking the same seats](docs/assets/user2-trying-to-bookthesameticketasuser1.png) |
+
+Seat contention on Vande Bharat Express `22436` (`NDLS → CNB`, Coach `C1`): once User 1 (`Nibir`) selects seats `07` (`SL`) and `08` (`SU`) and holds them, User 2 (`Aarav`) immediately sees those berths locked with countdown icons and `17 available · 3 locked`. At the database layer, `holdSeats` acquires sorted `SELECT ... FOR UPDATE NOWAIT` locks (PostgreSQL `55P03` → `409 SEATS_LOCKED`), inserts half-open intervals protected by `EXCLUDE USING GIST` on `int4range("fromSeq", "toSeq", '[)')` (`23P01` → `409 SEATS_UNAVAILABLE`), and guards state transitions with optimistic CAS `version` checks.
+
+---
+
+## Product Walkthrough Gallery
+
+| Fuzzy `pg_trgm` Station Search | Segment-Aware Coach Berth Schematic |
+| :---: | :---: |
+| ![Fuzzy station autocomplete dropdown](docs/assets/autocomplete-station.png) | ![Interactive coach berth map](docs/assets/preview-coach-map.png) |
+| **Booking / Boarding-Pass Preview** | **Razorpay / Sandbox Payment Handoff** |
+| ![Confirmed boarding-pass e-ticket view](docs/assets/ticket-preview.png) | ![Inline payment ready card with countdown](docs/assets/preview-payment-card.png) |
+
+---
+
+## Dual-Path Payment & Background Worker Flow
+
+![Booking and Payment Lifecycle](docs/assets/booking-payment-lifecycle.svg)
+
+---
+
+## Features & Key Files
+
+| Capability | Key Source Files |
+| --- | --- |
+| **Stateless MCP v2 Server (8 Tools)** | [mcp.routes.ts](backend/src/mcp/mcp.routes.ts), [mcp.server.ts](backend/src/mcp/mcp.server.ts), [mcp.errors.ts](backend/src/mcp/mcp.errors.ts) |
+| **Modular LangGraph.js Agent** | [graph.ts](backend/src/modules/agent/graph.ts), [bedrock.factory.ts](backend/src/modules/agent/llm/bedrock.factory.ts), [mcpClient.ts](backend/src/modules/agent/mcp/mcpClient.ts), [checkpointer.ts](backend/src/modules/agent/persistence/checkpointer.ts) |
+| **Code-Level Guardrails & Sanitizer** | [confirmation.guard.ts](backend/src/modules/agent/guardrails/confirmation.guard.ts), [loop.guard.ts](backend/src/modules/agent/guardrails/loop.guard.ts), [promptSanitizer.ts](backend/src/shared/promptSanitizer.ts) |
+| **Fuzzy `pg_trgm` Station & Train Search** | [search.routes.ts](backend/src/modules/search/search.routes.ts), [search.schemas.ts](backend/src/modules/search/search.schemas.ts), [0002_pg_extensions_and_constraints](backend/prisma/migrations/0002_pg_extensions_and_constraints/migration.sql) |
+| **Segment-Aware Inventory & Locking** | [inventory.routes.ts](backend/src/modules/inventory/inventory.routes.ts), [inventory.service.ts](backend/src/modules/inventory/inventory.service.ts), [schema.prisma](backend/prisma/schema.prisma) |
+| **Booking Preview, Holds & PNR** | [booking.routes.ts](backend/src/modules/booking/booking.routes.ts), [booking.utils.ts](backend/src/modules/booking/booking.utils.ts), [bookingEvents.ts](backend/src/modules/booking/bookingEvents.ts) |
+| **Dual-Path Razorpay & `webhook_inbox`** | [payment.routes.ts](backend/src/modules/payment/payment.routes.ts), [payment.service.ts](backend/src/modules/payment/payment.service.ts), [razorpay.gateway.ts](backend/src/modules/payment/gateways/razorpay.gateway.ts), [payment.gateway.ts](backend/src/modules/payment/gateways/payment.gateway.ts) |
+| **`SKIP LOCKED` Jobs & Expiry Worker** | [worker.ts](backend/src/worker.ts), [email.service.ts](backend/src/modules/notifications/email.service.ts) |
+| **Auth, OTP, Refresh Rotation & `rg_pat_`** | [auth.routes.ts](backend/src/modules/auth/auth.routes.ts), [auth.middleware.ts](backend/src/shared/middleware/auth.middleware.ts), [env.ts](backend/src/config/env.ts) |
+| **Coach Map, Assistant & Live SSE UI** | [CoachMap.tsx](frontend/src/components/seats/CoachMap.tsx), [AssistantPanel.tsx](frontend/src/components/assistant/AssistantPanel.tsx), [BookingDetailPage.tsx](frontend/src/pages/BookingDetailPage.tsx), [sse.ts](frontend/src/api/sse.ts), [index.css](frontend/src/index.css) |
+
+---
+
+## Documentation Index
+
+- **[docs/PRD.md](docs/PRD.md)** — Product vision, personas, `UJ-1`–`UJ-8`, functional/non-functional requirements, risks, and acceptance criteria.
+- **[docs/TDD.md](docs/TDD.md)** — Stack versions, architectural rationale, full Prisma 7 data model, state machines, `.env.example` tables, error taxonomy, and test inventory.
+- **[docs/API_AND_WORKFLOWS.md](docs/API_AND_WORKFLOWS.md)** — REST endpoints, MCP v2 tool schemas & JSON-RPC examples, SSE event contracts, webhook HMAC snippet, frontend routes, and `curl` walkthrough.
+
+---
+
+## Quickstart (Zero-Docker Cloud Setup)
 
 ### Prerequisites
-- Node.js 22+ (Node 24 LTS recommended)
-- A Neon PostgreSQL database (`DATABASE_URL` pooled + `DIRECT_DATABASE_URL` direct)
-- Optional: Upstash/local Redis (`REDIS_URL` — auth, OTP, rate limiting, and booking SSE all work cleanly without Redis)
-- Optional: AWS Bedrock credentials (for live `/api/chat` LLM inference)
+- **Node.js `>= 22.0.0`**
+- **Neon PostgreSQL** (`DATABASE_URL` pooled + `DIRECT_DATABASE_URL` direct for migrations and `langgraph` checkpoints)
+- **Optional:** Upstash Redis (`REDIS_URL` — auth, OTP, rate limiting, and booking SSE all fall back cleanly when omitted)
+- **Optional:** AWS Bedrock credentials (`BEDROCK_AWS_REGION`, `BEDROCK_MODEL_ID`, AWS SigV4 keys or `AWS_BEARER_TOKEN_BEDROCK`) for live `/api/chat`
+- **Optional:** Razorpay test keys + SendGrid API key (or use `PAYMENT_GATEWAY=sandbox`, `ALLOW_SANDBOX_PAYMENT=true`, and `EMAIL_PROVIDER=console` for local dev)
 
-### 1. Configure Environment
-```powershell
+### 1. Backend (`server` + `worker`)
+```bash
 cd rail-genie/backend
-Copy-Item .env.example .env
-# Fill DATABASE_URL, DIRECT_DATABASE_URL, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, OTP_HMAC_SECRET
-# For local sandbox checkout without Razorpay:
-#   PAYMENT_GATEWAY=sandbox
-#   ALLOW_SANDBOX_PAYMENT=true
-#   ENABLE_EVAL_TOKEN_ROUTE=true
-```
+cp .env.example .env
+# Populate DATABASE_URL, DIRECT_DATABASE_URL, FRONTEND_URL,
+# JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, OTP_HMAC_SECRET (each >= 32 chars)
+# Note: frontend/vite.config.ts proxies /api and /mcp to http://localhost:4000
+#       (set PORT=4000 in backend/.env to use the proxy, or match VITE_API_BASE_URL)
 
-```powershell
-cd ../frontend
-Copy-Item .env.example .env
-```
-
-### 2. Install, Migrate & Seed
-```powershell
-cd ../backend
 npm install
 npm run db:generate
 npm run db:migrate:deploy
 npm run db:seed
-```
 
-Seeded dev credentials (override via `SEED_ADMIN_*` / `SEED_DEMO_*`):
-- **Admin:** `admin@railgenie.local` / `Admin@123456`
-- **Demo User:** `demo@railgenie.local` / `Demo@123456`
-
-### 3. Run Locally (3 Terminals or Root `concurrently`)
-```powershell
-# Terminal 1 — HTTP API + /mcp + SSE (port 3000 or set PORT=4000 to match Vite proxy)
-cd rail-genie/backend
+# Terminal 1 — HTTP API + /mcp + SSE
 npm run dev
 
-# Terminal 2 — Background Jobs & Booking Expiry Worker (SKIP LOCKED)
-cd rail-genie/backend
+# Terminal 2 — Background Jobs (SKIP LOCKED) + 15s hold expiry sweep
 npm run dev:worker
+```
 
-# Terminal 3 — Frontend (http://localhost:5173)
+### 2. Frontend
+```bash
 cd rail-genie/frontend
+cp .env.example .env
+# Point VITE_API_BASE_URL to http://localhost:3000/api (note: backend mounts /api/*, not /api/v1)
+
+npm install
 npm run dev
-```
-
-*(Note: `frontend/vite.config.ts` proxies `/api` and `/mcp` to `http://localhost:4000`. Set `PORT=4000` in `backend/.env` or point `VITE_API_BASE_URL` accordingly.)*
-
----
-
-## Testing & AI Evals
-
-```powershell
-cd rail-genie/backend
-
-# Unit + MCP integration tests
-npm test
-
-# Postgres concurrency & chaos suite (requires dedicated test DB URL)
-$env:TEST_DATABASE_URL="postgresql://..."
-npm run test:concurrency
-
-# Bedrock AI Eval Harness (32 intents, writes JSON + Markdown to tests/evals/reports/)
-npm run evals
+# Opens http://localhost:5173
 ```
 
 ---
 
-## Connecting External MCP Clients (Claude.ai, Cursor, MCP Inspector)
+## Scripts Reference
 
-1. Sign in to the Rail Genie web UI and click **MCP** in the navbar.
-2. Create a Personal Access Token (`rg_pat_...`) and copy it once.
-3. Add to Cursor / Claude Desktop MCP config:
+### Root (`rail-genie/package.json`)
+| Script | Action |
+| --- | --- |
+| `npm run dev` | Runs backend API, background worker, and frontend concurrently |
+| `npm run dev:backend` / `dev:worker` / `dev:frontend` | Starts a single service in watch mode |
+| `npm run build` / `build:backend` / `build:frontend` | Compiles TypeScript backend and Vite frontend |
+| `npm run lint` / `lint:backend` / `lint:frontend` | Runs ESLint across backend and/or frontend |
+| `npm test` | Runs backend Vitest suite |
+| `npm run format` | Formats backend and frontend sources with Prettier |
 
-```json
-{
-  "mcpServers": {
-    "rail-genie": {
-      "url": "https://YOUR_BACKEND_DOMAIN/mcp",
-      "headers": {
-        "Authorization": "Bearer rg_pat_YOUR_TOKEN"
-      }
-    }
-  }
-}
-```
+### Backend (`rail-genie/backend/package.json`)
+| Script | Action |
+| --- | --- |
+| `dev` / `dev:worker` | `tsx watch` for `src/server.ts` / `src/worker.ts` |
+| `build` / `typecheck` | `tsc -p tsconfig.json` (emit / `--noEmit`) |
+| `start` / `start:worker` | Runs compiled `dist/server.js` / `dist/worker.js` |
+| `lint` / `lint:fix` | ESLint check / auto-fix |
+| `format` / `format:check` | Prettier write / check |
+| `test` / `test:watch` | `vitest run` / watch mode (13 unit + 1 MCP integration; concurrency skips without `TEST_DATABASE_URL`) |
+| `test:concurrency` | `vitest run tests/concurrency` (requires isolated `TEST_DATABASE_URL`) |
+| `evals` | Runs `tsx tests/evals/runEvals.ts` (33 eval cases across 8 categories) |
+| `db:generate` / `db:migrate` / `db:migrate:deploy` / `db:seed` | Prisma 7 client generation, dev migrate, deploy migrate, and idempotent seed |
 
-4. Or inspect manually with MCP Inspector:
-```powershell
-npx @modelcontextprotocol/inspector --transport http --server-url http://localhost:4000/mcp --header "Authorization: Bearer rg_pat_YOUR_TOKEN"
-```
+### Frontend (`rail-genie/frontend/package.json`)
+| Script | Action |
+| --- | --- |
+| `dev` | Starts Vite dev server (`http://localhost:5173`) |
+| `build` | `tsc -p tsconfig.json && vite build` |
+| `preview` | Serves production build locally |
+| `lint` / `format` | ESLint / Prettier across `src/` |
 
 ---
 
-## Deployment (Neon + Render + Vercel)
+## 1-Minute MCP & API Walkthrough
 
-1. **Neon PostgreSQL**:
-   - Create a Postgres database and copy both **pooled** (`DATABASE_URL`) and **direct** (`DIRECT_DATABASE_URL`) URLs.
-   - Run `npm run db:migrate:deploy` and `npm run db:seed` using `DIRECT_DATABASE_URL`.
-2. **Render (Backend Web Service + Background Worker)**:
-   - **Web Service**: root `rail-genie/backend`, build `npm install && npm run db:generate && npm run build`, start `npm start`.
-   - **Background Worker**: root `rail-genie/backend`, same build command, start `npm run start:worker`.
-   - Set production secrets (`NODE_ENV=production`, `ALLOW_SANDBOX_PAYMENT=false`, `ENABLE_EVAL_TOKEN_ROUTE=false`, `PAYMENT_GATEWAY=razorpay`, `ALLOWED_ORIGINS`, `ALLOWED_HOSTS`, `FRONTEND_URL`, Razorpay & Bedrock env vars).
-   - Register Razorpay webhook pointing to `https://YOUR_RENDER_URL/api/payments/webhooks/razorpay`.
-3. **Vercel (Frontend)**:
-   - Root directory `rail-genie/frontend`, build `npm run build`, output `dist`.
-   - Set `VITE_API_BASE_URL=https://YOUR_RENDER_URL/api` and `VITE_RAZORPAY_KEY_ID`.
-   - Add SPA fallback rewrite (`/* -> /index.html`).
+```bash
+# 1. Check API & PostgreSQL health
+curl -s http://localhost:3000/health
+
+# 2. Fuzzy pg_trgm station search (typo-tolerant)
+curl -s "http://localhost:3000/api/search/autocomplete?q=dehli"
+```
+
+3. Sign in at `http://localhost:5173`, open **Settings → MCP API Keys**, generate a token (`rg_pat_…`), and copy it once.
+4. Inspect all 8 MCP tools live with MCP Inspector:
+
+```bash
+npx @modelcontextprotocol/inspector http://localhost:3000/mcp \
+  --header "Authorization: Bearer <RG_PAT_TOKEN>"
+```

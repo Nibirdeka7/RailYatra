@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, LogOut, Settings, Sparkles } from 'lucide-react';
+import { ChevronDown, LogOut, MessageSquare, Settings } from 'lucide-react';
 import { authApi } from '../../api/auth.api';
 import { useAuthStore } from '../../store/auth.store';
 import { useUiStore } from '../../store/ui.store';
@@ -70,7 +70,7 @@ export function Navbar() {
         <Link to="/" className="flex items-center gap-2.5 shrink-0">
           <BrandMark className="h-6 w-6" />
           <span className="font-display text-[15px] font-semibold tracking-tight text-[#0B1220]">
-            Rail Genie
+            Rail Yatra
           </span>
         </Link>
 
@@ -102,8 +102,8 @@ export function Navbar() {
             }}
             className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E3E7ED] bg-white px-2.5 text-xs font-medium text-[#0B1220] transition-colors hover:border-[#CBD2DC] hover:bg-[#F1F3F6] cursor-pointer"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#4F46E5]" strokeWidth={1.75} />
-            <span className="hidden sm:inline">Ask Genie</span>
+            <MessageSquare className="h-3.5 w-3.5 text-[#475467]" strokeWidth={1.75} />
+            <span className="hidden sm:inline">Assistant</span>
             <kbd className="hidden rounded border border-[#E3E7ED] bg-[#F1F3F6] px-1 py-px font-mono text-[10px] font-medium text-[#667085] lg:inline">
               ⌘K
             </kbd>

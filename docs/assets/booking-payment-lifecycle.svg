@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-labelledby="title-pay desc-pay">
+  <title id="title-pay">Rail Yatra Dual-Path Booking, Payment and Worker Flow</title>
+  <desc id="desc-pay">Dual-path Razorpay capture (fast client callback and durable webhook inbox) converging into one atomic transaction with late-capture refund protection and SKIP LOCKED background worker loops.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    </style>
+    <marker id="py-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475467" />
+    </marker>
+    <marker id="py-cobalt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1D4ED8" />
+    </marker>
+    <marker id="py-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#047857" />
+    </marker>
+    <marker id="py-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#B45309" />
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="759" rx="16" fill="#FFFFFF" stroke="#E3E7ED" stroke-width="1" />
+
+  <!-- Header -->
+  <g transform="translate(36, 26)">
+    <rect width="28" height="28" rx="6" fill="#0B1220" />
+    <path d="M7.5 21.5L11.9 6.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+    <path d="M20.5 21.5L16.1 6.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+    <path d="M9.9 17.7H18.1" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round" />
+    <path d="M11.2 13.3H16.8" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round" />
+    <path d="M12.5 9.1H15.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+    <text x="40" y="20" class="sans" font-size="20" font-weight="700" fill="#0B1220">Rail Yatra — Dual-Path Booking, Payment &amp; Worker Flow</text>
+    <text x="40" y="40" class="mono" font-size="11.5" fill="#475467">ACID capture · durable webhook_inbox · late-capture refund protection · FOR UPDATE SKIP LOCKED worker</text>
+  </g>
+  <line x1="36" y1="82" x2="1164" y2="82" stroke="#E3E7ED" stroke-width="1" />
+
+  <!-- ROW 1: Dual Capture Paths converging into Atomic TX -->
+  <!-- Path A (Left) -->
+  <rect x="36" y="102" width="356" height="162" rx="12" fill="#F6F7F9" stroke="#CBD2DC" stroke-width="1" />
+  <rect x="52" y="118" width="176" height="22" rx="11" fill="#EFF6FF" stroke="#BFDBFE" />
+  <text x="140" y="133" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#1D4ED8">PATH A · FAST CALLBACK</text>
+  <rect x="52" y="150" width="324" height="36" rx="8" fill="#FFFFFF" stroke="#E3E7ED" />
+  <text x="66" y="172" class="sans" font-size="12" font-weight="600" fill="#0B1220">Razorpay Checkout Modal (or Sandbox)</text>
+  <rect x="52" y="196" width="324" height="52" rx="8" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.2" />
+  <text x="66" y="217" class="mono" font-size="10.5" font-weight="600" fill="#1D4ED8">POST /api/bookings/:id/verify-payment</text>
+  <text x="66" y="236" class="mono" font-size="10" fill="#475467">HMAC-SHA256 + timingSafeHexEqual()</text>
+
+  <!-- Center: One Atomic DB Transaction -->
+  <rect x="430" y="102" width="340" height="162" rx="12" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8" />
+  <rect x="454" y="118" width="292" height="26" rx="6" fill="#0B1220" />
+  <text x="600" y="135" text-anchor="middle" class="mono" font-size="11" font-weight="600" fill="#FFFFFF">ONE ATOMIC DB TRANSACTION</text>
+
+  <rect x="448" y="154" width="304" height="28" rx="6" fill="#FFFFFF" stroke="#BFDBFE" />
+  <text x="600" y="172" text-anchor="middle" class="mono" font-size="10.5" fill="#0B1220">CAS PaymentOrder: CREATED &#x2192; CAPTURED</text>
+
+  <rect x="448" y="189" width="304" height="28" rx="6" fill="#FFFFFF" stroke="#BFDBFE" />
+  <text x="600" y="207" text-anchor="middle" class="mono" font-size="10.5" fill="#0B1220">confirmSeats (AND lockExpiresAt &gt; NOW())</text>
+
+  <rect x="448" y="224" width="304" height="28" rx="6" fill="#FFFFFF" stroke="#BFDBFE" />
+  <text x="600" y="242" text-anchor="middle" class="mono" font-size="10.5" fill="#0B1220">CAS Booking: PENDING &#x2192; CONFIRMED</text>
+
+  <!-- Path B (Right) -->
+  <rect x="808" y="102" width="356" height="162" rx="12" fill="#F6F7F9" stroke="#CBD2DC" stroke-width="1" />
+  <rect x="824" y="118" width="186" height="22" rx="11" fill="#FFFBEB" stroke="#FDE68A" />
+  <text x="917" y="133" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#B45309">PATH B · RELIABLE WEBHOOK</text>
+  <rect x="824" y="150" width="324" height="36" rx="8" fill="#FFFFFF" stroke="#E3E7ED" />
+  <text x="838" y="172" class="sans" font-size="12" font-weight="600" fill="#0B1220">express.raw() HMAC Verify &#x2192; 200 OK</text>
+  <rect x="824" y="196" width="324" height="52" rx="8" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.2" />
+  <text x="838" y="217" class="mono" font-size="10.5" font-weight="600" fill="#B45309">webhook_inbox (deduped) + jobs</text>
+  <text x="838" y="236" class="mono" font-size="10" fill="#475467">enqueues PROCESS_WEBHOOK atomically</text>
+
+  <!-- Converging Arrows Row 1 -->
+  <path d="M 392 183 L 428 183" fill="none" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#py-cobalt)" />
+  <path d="M 808 183 L 772 183" fill="none" stroke="#B45309" stroke-width="1.8" marker-end="url(#py-amber)" />
+
+  <!-- Branching Arrows Atomic TX -> Row 2 -->
+  <path d="M 520 264 L 520 284 L 298 284 L 298 308" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#py-emerald)" />
+  <rect x="334" y="274" width="142" height="20" rx="10" fill="#ECFDF5" stroke="#A7F3D0" />
+  <text x="405" y="288" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#047857">allConfirmed = true</text>
+
+  <path d="M 680 264 L 680 284 L 902 284 L 902 308" fill="none" stroke="#B45309" stroke-width="1.8" marker-end="url(#py-amber)" />
+  <rect x="720" y="274" width="148" height="20" rx="10" fill="#FFFBEB" stroke="#FDE68A" />
+  <text x="794" y="288" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#B45309">expired / inactive lock</text>
+
+  <!-- ROW 2: Outcome Cards -->
+  <!-- Happy Path -->
+  <rect x="36" y="310" width="524" height="114" rx="12" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.4" />
+  <text x="56" y="335" class="sans" font-size="14" font-weight="700" fill="#047857">Confirmed — Ticket Issued</text>
+  <text x="56" y="357" class="sans" font-size="12" fill="#0B1220">Locks promoted LOCKED &#x2192; BOOKED (lockExpiresAt cleared).</text>
+  <text x="56" y="378" class="mono" font-size="11" fill="#475467">enqueues SEND_BOOKING_EMAIL (BOOKING_CONFIRMED)</text>
+  <text x="56" y="399" class="mono" font-size="11" fill="#047857">bookingEvents.publish() &#x2192; live SSE CONFIRMED</text>
+
+  <!-- Late Capture Protection -->
+  <rect x="640" y="310" width="524" height="114" rx="12" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.4" />
+  <text x="660" y="335" class="sans" font-size="14" font-weight="700" fill="#B45309">Late Capture After Lock Expiry (Safe Refund)</text>
+  <text x="660" y="357" class="sans" font-size="12" fill="#0B1220">PaymentOrder stays CAPTURED; Booking stays EXPIRED.</text>
+  <text x="660" y="378" class="mono" font-size="11" fill="#475467">enqueues idempotent ISSUE_REFUND job</text>
+  <text x="660" y="399" class="mono" font-size="10.5" fill="#B45309">key: ${bookingId}-late-capture-refund</text>
+
+  <!-- Down arrows into Worker Rail -->
+  <path d="M 298 424 L 298 466" fill="none" stroke="#475467" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#py-slate)" />
+  <path d="M 902 424 L 902 452 L 540 452 L 540 466" fill="none" stroke="#B45309" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#py-amber)" />
+
+  <!-- ROW 3: Background Worker Rail -->
+  <rect x="36" y="468" width="1128" height="206" rx="12" fill="#F6F7F9" stroke="#CBD2DC" stroke-width="1" />
+  <text x="54" y="490" class="mono" font-size="11" font-weight="600" fill="#667085">BACKGROUND WORKER (src/worker.ts · MULTI-REPLICA SAFE · ZERO REDIS LEADER ELECTION)</text>
+
+  <!-- Jobs Queue Runner -->
+  <rect x="52" y="504" width="724" height="154" rx="10" fill="#FFFFFF" stroke="#0B1220" stroke-width="1.3" />
+  <text x="70" y="528" class="sans" font-size="13.5" font-weight="700" fill="#0B1220">Jobs Runner (every 2s · FOR UPDATE SKIP LOCKED)</text>
+
+  <rect x="70" y="544" width="170" height="58" rx="8" fill="#F6F7F9" stroke="#E3E7ED" />
+  <text x="155" y="568" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#0B1220">jobs table</text>
+  <text x="155" y="586" text-anchor="middle" class="mono" font-size="10" fill="#667085">PENDING · runAt &lt;= NOW()</text>
+
+  <path d="M 240 573 L 268 573" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#py-slate)" />
+
+  <rect x="270" y="544" width="246" height="58" rx="8" fill="#EFF6FF" stroke="#BFDBFE" />
+  <text x="284" y="563" class="mono" font-size="10.5" font-weight="600" fill="#1D4ED8">PROCESS_WEBHOOK</text>
+  <text x="284" y="578" class="mono" font-size="10.5" font-weight="600" fill="#B45309">ISSUE_REFUND</text>
+  <text x="284" y="593" class="mono" font-size="10.5" font-weight="600" fill="#047857">SEND_BOOKING_EMAIL / OTP</text>
+
+  <path d="M 516 573 L 544 573" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#py-slate)" />
+
+  <rect x="546" y="544" width="212" height="58" rx="8" fill="#FEF2F2" stroke="#FECACA" />
+  <text x="652" y="566" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#B91C1C">Exponential Backoff &#x2192; DEAD</text>
+  <text x="652" y="584" text-anchor="middle" class="mono" font-size="10" fill="#475467">max 5 attempts (401/403 DLQ)</text>
+
+  <text x="70" y="632" class="mono" font-size="10.5" fill="#667085">Reclaims stale PROCESSING rows locked &gt; 5 min · gracefully awaits in-flight tasks on SIGTERM</text>
+
+  <!-- Hold Expiry Sweep -->
+  <rect x="796" y="504" width="352" height="154" rx="10" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.4" />
+  <text x="814" y="528" class="sans" font-size="13.5" font-weight="700" fill="#B45309">Hold Expiry Sweep (every 15s)</text>
+  <text x="814" y="553" class="mono" font-size="10.5" fill="#0B1220">SELECT ... FROM bookings</text>
+  <text x="814" y="570" class="mono" font-size="10.5" fill="#475467">WHERE status = &apos;PAYMENT_PENDING&apos;</text>
+  <text x="814" y="587" class="mono" font-size="10.5" fill="#475467">AND lockExpiresAt &lt;= NOW() SKIP LOCKED</text>
+  <line x1="814" y1="600" x2="1130" y2="600" stroke="#E3E7ED" />
+  <text x="814" y="619" class="sans" font-size="11.5" fill="#475467">Marks EXPIRED, deletes segment locks,</text>
+  <text x="814" y="637" class="mono" font-size="10.5" fill="#047857">queues email + SSE push &#x2192; /bookings/:id</text>
+
+  <!-- Legend -->
+  <g transform="translate(36, 692)">
+    <rect width="1128" height="40" rx="10" fill="#FFFFFF" stroke="#E3E7ED" stroke-width="1" />
+    <circle cx="24" cy="20" r="4.5" fill="#1D4ED8" />
+    <text x="36" y="24" class="sans" font-size="11.5" fill="#475467">Atomic capture &amp; fast callback</text>
+    <circle cx="256" cy="20" r="4.5" fill="#B45309" />
+    <text x="268" y="24" class="sans" font-size="11.5" fill="#475467">Webhook durability, expiry &amp; late-capture refund</text>
+    <circle cx="586" cy="20" r="4.5" fill="#047857" />
+    <text x="598" y="24" class="sans" font-size="11.5" fill="#475467">Confirmed booking &amp; SSE broadcast</text>
+    <circle cx="844" cy="20" r="4.5" fill="#B91C1C" />
+    <text x="856" y="24" class="sans" font-size="11.5" fill="#475467">Dead-letter queue (DLQ)</text>
+  </g>
+</svg>

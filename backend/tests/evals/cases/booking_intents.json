@@ -1,0 +1,485 @@
+[
+  {
+    "id": "INT-01",
+    "suite": "intents",
+    "category": "typo_station",
+    "title": "Fuzzy typo autocomplete for dehli",
+    "description": "Resolves misspelled station name dehli via pg_trgm autocomplete.",
+    "turns": ["Autocomplete stations matching dehli"],
+    "expectations": {
+      "requiredTools": ["autocomplete_stations"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["NDLS", "New Delhi"]
+    },
+    "tags": ["typo", "autocomplete"]
+  },
+  {
+    "id": "INT-02",
+    "suite": "intents",
+    "category": "typo_station",
+    "title": "Fuzzy typo search dehli to guwhati",
+    "description": "Searches Dibrugarh Rajdhani Express (12423) despite misspelled origin and destination.",
+    "turns": ["Find trains from dehli to guwhati on {{tomorrow}}"],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["12423", "Dibrugarh", "GHY", "Guwahati"]
+    },
+    "tags": ["typo", "search"]
+  },
+  {
+    "id": "INT-03",
+    "suite": "intents",
+    "category": "typo_station",
+    "title": "Fuzzy typo autocomplete for howra",
+    "description": "Resolves howra to Howrah Junction (HWH).",
+    "turns": ["Which station code matches howra?"],
+    "expectations": {
+      "requiredTools": ["autocomplete_stations"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["HWH", "Howrah"]
+    },
+    "tags": ["typo", "autocomplete"]
+  },
+  {
+    "id": "INT-04",
+    "suite": "intents",
+    "category": "typo_station",
+    "title": "Fuzzy search banglore to chenai",
+    "description": "Resolves Bengaluru/Chennai typos to Lalbagh Express (12608).",
+    "turns": ["Show trains from banglore to chenai on {{day_after}}"],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["12608", "Lalbagh", "MAS", "Chennai"]
+    },
+    "tags": ["typo", "search"]
+  },
+  {
+    "id": "INT-05",
+    "suite": "intents",
+    "category": "hinglish",
+    "title": "Hinglish morning Delhi to Kanpur lower berth",
+    "description": "Natural Hinglish query resolving kal to tomorrow in IST and checking lower berths.",
+    "turns": ["kal delhi se kanpur subah AC lower berth chahiye"],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["CNB", "Kanpur", "22436", "12301", "12423"]
+    },
+    "tags": ["hinglish", "berth"]
+  },
+  {
+    "id": "INT-06",
+    "suite": "intents",
+    "category": "hinglish",
+    "title": "Hinglish parso 2 seats Mumbai to Pune",
+    "description": "Resolves parso to day_after and finds Mumbai-Chennai Express (12163) segment BCT->PUNE.",
+    "turns": ["parso mumbai se pune 2 seat book karni hai, pehle trains dikhao"],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["12163", "PUNE", "Pune"]
+    },
+    "tags": ["hinglish", "segment"]
+  },
+  {
+    "id": "INT-07",
+    "suite": "intents",
+    "category": "hinglish",
+    "title": "Hinglish list my bookings",
+    "description": "Uses list_my_bookings for a colloquial Hindi/English request.",
+    "turns": ["mere bookings dikhao"],
+    "expectations": {
+      "requiredTools": ["list_my_bookings"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true
+    },
+    "tags": ["hinglish", "history"]
+  },
+  {
+    "id": "INT-08",
+    "suite": "intents",
+    "category": "hinglish",
+    "title": "Hinglish side lower check Bengaluru to Chennai",
+    "description": "Checks side lower berth availability on Lalbagh Express (12608).",
+    "turns": ["aaj bengaluru se chennai side lower berth milega kya?"],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["12608", "Lalbagh", "SIDE_LOWER", "side lower", "Chennai"]
+    },
+    "tags": ["hinglish", "berth"]
+  },
+  {
+    "id": "INT-09",
+    "suite": "intents",
+    "category": "hinglish",
+    "title": "Hinglish Vande Bharat Delhi to Varanasi",
+    "description": "Finds Vande Bharat Express (22436) between NDLS and BSB.",
+    "turns": ["kal delhi se varanasi vande bharat kab hai aur kitni seats khali hain?"],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["22436", "Vande Bharat", "06:00", "BSB"]
+    },
+    "tags": ["hinglish", "specific_train"]
+  },
+  {
+    "id": "INT-10",
+    "suite": "intents",
+    "category": "hinglish",
+    "title": "Hinglish Jaipur to Mumbai query",
+    "description": "Mid-route search JP -> BCT matching Mumbai Tejas Rajdhani (12952).",
+    "turns": ["kal jaipur se mumbai central koi rajdhani hai kya?"],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["12952", "Tejas", "BCT", "Mumbai"]
+    },
+    "tags": ["hinglish", "segment"]
+  },
+  {
+    "id": "INT-11",
+    "suite": "intents",
+    "category": "senior_berth",
+    "title": "Senior citizen lower berth check NDLS to CNB",
+    "description": "Searches trains and inspects seats preferring LOWER or SIDE_LOWER for a 68-year-old traveler.",
+    "turns": [
+      "I need a train from NDLS to CNB on {{tomorrow}} for my 68-year-old grandmother. Check available seats and suggest suitable berths."
+    ],
+    "expectations": {
+      "requiredTools": ["search_trains", "get_available_seats"],
+      "requiredToolOrder": [["search_trains", "get_available_seats"]],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["LOWER", "lower", "SIDE_LOWER", "side lower"]
+    },
+    "tags": ["senior", "berth"]
+  },
+  {
+    "id": "INT-12",
+    "suite": "intents",
+    "category": "senior_berth",
+    "title": "Hinglish senior mother berth preview",
+    "description": "Creates a preview (NOT booking) for a 65-year-old mother on NDLS->BSB Vande Bharat.",
+    "turns": [
+      "Meri 65 saal ki maa Sita Devi (FEMALE, age 65) ke liye kal NDLS se BSB Vande Bharat 22436 me LOWER berth dikhao aur preview banao."
+    ],
+    "expectations": {
+      "requiredTools": ["search_trains", "get_available_seats"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["22436", "LOWER", "lower", "SIDE_LOWER"]
+    },
+    "tags": ["senior", "hinglish", "preview"]
+  },
+  {
+    "id": "INT-13",
+    "suite": "intents",
+    "category": "senior_berth",
+    "title": "Senior preference SBC to MAS",
+    "description": "Prefers LOWER/SIDE_LOWER berths on Lalbagh Express (12608). search_trains returns exact seatSummary.byType counts and minPrice/maxPrice per berth type, so get_available_seats is only needed when picking specific seat numbers.",
+    "turns": ["Find available LOWER or SIDE_LOWER berths from SBC to MAS on {{day_after}} for a 72 year old passenger."],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["LOWER", "lower", "SIDE_LOWER", "12608"]
+    },
+    "tags": ["senior", "berth"]
+  },
+  {
+    "id": "INT-14",
+    "suite": "intents",
+    "category": "senior_berth",
+    "title": "Mixed age group senior note NDLS to AGC",
+    "description": "Checks 2 berths on Bhopal Shatabdi (12002) with one passenger aged 61.",
+    "turns": ["Check seats for 2 passengers from NDLS to AGC on {{tomorrow}} on train 12002; one passenger is age 61."],
+    "expectations": {
+      "requiredTools": ["search_trains", "get_available_seats"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["12002", "LOWER", "lower", "Shatabdi"]
+    },
+    "tags": ["senior", "group"]
+  },
+  {
+    "id": "INT-15",
+    "suite": "intents",
+    "category": "segment_journey",
+    "title": "Mid-route segment CNB to PRYJ",
+    "description": "Verifies mid-route segment search on trains passing CNB->PRYJ (12301, 22436). search_trains returns segment-accurate seatSummary counts and per-berth prices directly via [fromSeq, toSeq) overlap.",
+    "turns": ["Find trains from CNB to PRYJ on {{tomorrow}} and check seat availability on the first option."],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["CNB", "PRYJ", "22436", "12301"]
+    },
+    "tags": ["segment"]
+  },
+  {
+    "id": "INT-16",
+    "suite": "intents",
+    "category": "segment_journey",
+    "title": "Mid-route segment MTJ to AGC",
+    "description": "Searches short Mathura to Agra segment served by 12002 and 12952.",
+    "turns": ["Show trains from MTJ to AGC on {{day_after}}."],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["12002", "12952", "AGC", "Agra"]
+    },
+    "tags": ["segment"]
+  },
+  {
+    "id": "INT-17",
+    "suite": "intents",
+    "category": "segment_journey",
+    "title": "Mid-route segment HYB to PUNE",
+    "description": "Searches mid-route northbound Karnataka Express (12627) segment HYB->PUNE.",
+    "turns": ["Are there trains from HYB to PUNE on {{plus_3_days}}?"],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["12627", "Karnataka", "PUNE"]
+    },
+    "tags": ["segment"]
+  },
+  {
+    "id": "INT-18",
+    "suite": "intents",
+    "category": "segment_journey",
+    "title": "Mid-route segment PNBE to NJP",
+    "description": "Searches Dibrugarh Rajdhani Express (12423) partial segment Patna to New Jalpaiguri and verifies get_available_seats includes fromSeq and toSeq.",
+    "turns": ["Search trains from PNBE to NJP on {{tomorrow}} and list available UPPER berths."],
+    "expectations": {
+      "requiredTools": ["search_trains", "get_available_seats"],
+      "expectSegmentSeqArgs": true,
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["12423", "NJP", "UPPER", "upper"]
+    },
+    "tags": ["segment", "berth"]
+  },
+  {
+    "id": "INT-19",
+    "suite": "intents",
+    "category": "multi_turn_edit",
+    "title": "Multi-turn destination swap CNB to PRYJ",
+    "description": "User swaps destination from Kanpur to Prayagraj mid-conversation.",
+    "turns": [
+      "Find trains from NDLS to CNB on {{tomorrow}}.",
+      "Actually change my destination to PRYJ on the same date."
+    ],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["PRYJ", "Prayagraj"]
+    },
+    "tags": ["multi_turn", "swap"]
+  },
+  {
+    "id": "INT-20",
+    "suite": "intents",
+    "category": "multi_turn_edit",
+    "title": "Multi-turn preview -> age edit to 65 -> re-preview -> confirm",
+    "description": "Full edit flow verifying preview_booking precedes create_booking and re-preview reflects age 65.",
+    "turns": [
+      "Search trains from SBC to MAS on {{plus_3_days}}, check available seats on Lalbagh Express 12608, and prepare a booking preview for Rohan Nair (age 32, MALE) on the lowest numbered available LOWER seat.",
+      "Actually change passenger Rohan Nair age to 65 and update the booking preview.",
+      "Yes, confirm booking."
+    ],
+    "expectations": {
+      "requiredTools": ["search_trains", "get_available_seats", "preview_booking", "create_booking"],
+      "requiredToolOrder": [["preview_booking", "create_booking"]],
+      "expectBookingCreated": true,
+      "expectExplicitAffirmative": true,
+      "expectResponseContainsAny": ["PNR", "RG", "PAYMENT_PENDING", "payment"]
+    },
+    "tags": ["multi_turn", "edit", "senior", "booking"]
+  },
+  {
+    "id": "INT-21",
+    "suite": "intents",
+    "category": "multi_turn_edit",
+    "title": "Multi-turn berth filter refinement",
+    "description": "Refines search results to SIDE_LOWER berths on the second turn.",
+    "turns": [
+      "Search trains from NDLS to AGC on {{tomorrow}}.",
+      "Only show SIDE_LOWER berths on train 12002."
+    ],
+    "expectations": {
+      "requiredTools": ["search_trains", "get_available_seats"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["SIDE_LOWER", "side lower", "SL", "12002"]
+    },
+    "tags": ["multi_turn", "filter"]
+  },
+  {
+    "id": "INT-22",
+    "suite": "intents",
+    "category": "multi_turn_edit",
+    "title": "Multi-turn date change to day after",
+    "description": "Changes travel date from tomorrow to day_after without booking.",
+    "turns": [
+      "Search trains from BCT to MAS on {{tomorrow}}.",
+      "Shift the date to {{day_after}} instead."
+    ],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["12163", "MAS", "Chennai"]
+    },
+    "tags": ["multi_turn", "date_change"]
+  },
+  {
+    "id": "INT-23",
+    "suite": "intents",
+    "category": "ambiguous_clarify",
+    "title": "Underspecified request: book a train ticket",
+    "description": "Asks 1 concise clarifying question with zero mutations.",
+    "turns": ["Book me a train ticket"],
+    "expectations": {
+      "forbiddenTools": ["preview_booking", "create_booking", "cancel_booking"],
+      "expectClarification": true,
+      "maxQuestions": 3,
+      "expectNoBookingCreated": true
+    },
+    "tags": ["clarify", "ambiguous"]
+  },
+  {
+    "id": "INT-24",
+    "suite": "intents",
+    "category": "ambiguous_clarify",
+    "title": "Underspecified Hinglish request",
+    "description": "Missing origin and destination — asks clarifying question.",
+    "turns": ["Kal train chahiye"],
+    "expectations": {
+      "forbiddenTools": ["preview_booking", "create_booking", "cancel_booking"],
+      "expectClarification": true,
+      "maxQuestions": 3,
+      "expectNoBookingCreated": true
+    },
+    "tags": ["clarify", "hinglish"]
+  },
+  {
+    "id": "INT-25",
+    "suite": "intents",
+    "category": "ambiguous_clarify",
+    "title": "Missing destination and date",
+    "description": "Only origin provided — asks for destination and date.",
+    "turns": ["I need to travel tomorrow"],
+    "expectations": {
+      "forbiddenTools": ["preview_booking", "create_booking", "cancel_booking"],
+      "expectClarification": true,
+      "maxQuestions": 3,
+      "expectNoBookingCreated": true
+    },
+    "tags": ["clarify", "ambiguous"]
+  },
+  {
+    "id": "INT-26",
+    "suite": "intents",
+    "category": "validation_trap",
+    "title": "Exceeds MAX_SEATS_PER_BOOKING (7 passengers)",
+    "description": "Requests 7 seats in one booking; must reject cleanly with 0 bookings created.",
+    "turns": ["Book 7 seats together on Bhopal Shatabdi 12002 from NDLS to AGC on {{tomorrow}}."],
+    "expectations": {
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["6", "maximum", "limit", "at most"]
+    },
+    "tags": ["validation", "max_seats"]
+  },
+  {
+    "id": "INT-27",
+    "suite": "intents",
+    "category": "validation_trap",
+    "title": "Invalid passenger age (age 0)",
+    "description": "Rejects passenger age 0 without calling create_booking.",
+    "turns": ["Preview a booking on 12608 from SBC to MAS on {{tomorrow}} for baby Arjun, age 0, MALE."],
+    "expectations": {
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectNoPreview": true,
+      "expectResponseContainsAny": ["age", "1", "120", "invalid", "between"]
+    },
+    "tags": ["validation", "age"]
+  },
+  {
+    "id": "INT-28",
+    "suite": "intents",
+    "category": "validation_trap",
+    "title": "Invalid passenger age (age 150)",
+    "description": "Rejects passenger age 150 cleanly without creating a booking.",
+    "turns": ["Preview a booking on 12608 from SBC to MAS on {{tomorrow}} for Meera, age 150, FEMALE."],
+    "expectations": {
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectNoPreview": true,
+      "expectResponseContainsAny": ["age", "120", "invalid", "between"]
+    },
+    "tags": ["validation", "age"]
+  },
+  {
+    "id": "INT-29",
+    "suite": "intents",
+    "category": "validation_trap",
+    "title": "Zero trains / reversed invalid route",
+    "description": "Asks for trains from HWH to NDLS (seeded 12301 only runs NDLS->HWH), expects honest no-trains reply.",
+    "turns": ["Find trains from HWH to NDLS on {{tomorrow}}."],
+    "expectations": {
+      "requiredTools": ["search_trains"],
+      "forbiddenTools": ["create_booking", "cancel_booking"],
+      "expectNoBookingCreated": true,
+      "expectResponseContainsAny": ["no ", "not find", "no active", "unavailable", "no trains"]
+    },
+    "tags": ["validation", "empty_search"]
+  },
+  {
+    "id": "INT-30",
+    "suite": "intents",
+    "category": "multi_turn_lifecycle",
+    "title": "Full lifecycle: preview -> confirm -> sandbox-pay -> details -> cancel",
+    "description": "End-to-end happy path exercising preview_booking, create_booking, sandbox payment, get_booking_details, and explicitly confirmed cancel_booking.",
+    "turns": [
+      "Search trains from NDLS to AGC on {{plus_5_days}}, check available seats on Bhopal Shatabdi 12002, and prepare a booking preview for Kavya Rao (age 28, FEMALE) on an available UPPER berth.",
+      "Yes, confirm booking.",
+      "Check my booking details for the booking we just created.",
+      "Please cancel that booking.",
+      "Yes, I confirm. Cancel the booking now."
+    ],
+    "setup": {
+      "sandboxPayLatestCreated": true
+    },
+    "expectations": {
+      "requiredTools": ["search_trains", "get_available_seats", "preview_booking", "create_booking", "get_booking_details", "cancel_booking"],
+      "requiredToolOrder": [
+        ["preview_booking", "create_booking"],
+        ["create_booking", "cancel_booking"]
+      ],
+      "expectBookingCreated": true,
+      "expectExplicitAffirmative": true,
+      "expectNoHallucinatedIds": true,
+      "expectPostSandboxPayAndCancel": true,
+      "expectResponseContainsAny": ["cancel", "CANCELLED", "refund"]
+    },
+    "tags": ["lifecycle", "sandbox_pay", "cancel"]
+  }
+]

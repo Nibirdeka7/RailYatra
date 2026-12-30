@@ -16,6 +16,49 @@ interface EmailMessage {
   html: string;
 }
 
+function extractSendGridError(err: unknown): { message: string; statusCode?: number } {
+  if (typeof err === 'object' && err !== null) {
+    const rec = err as {
+      code?: unknown;
+      message?: unknown;
+      response?: {
+        statusCode?: unknown;
+        body?: { errors?: Array<{ message?: unknown; field?: unknown }> };
+      };
+    };
+    const statusCode =
+      typeof rec.response?.statusCode === 'number'
+        ? rec.response.statusCode
+        : typeof rec.code === 'number'
+          ? rec.code
+          : undefined;
+    const apiErrors = rec.response?.body?.errors;
+    if (Array.isArray(apiErrors) && apiErrors.length > 0) {
+      const detail = apiErrors
+        .map((e) => {
+          const msg = typeof e.message === 'string' ? e.message : '';
+          const field = typeof e.field === 'string' ? ` (${e.field})` : '';
+          return `${msg}${field}`;
+        })
+        .filter(Boolean)
+        .join('; ');
+      if (detail) {
+        return {
+          message: `SendGrid${statusCode ? ` ${statusCode}` : ''}: ${detail}`,
+          ...(statusCode !== undefined ? { statusCode } : {}),
+        };
+      }
+    }
+    if (typeof rec.message === 'string') {
+      return {
+        message: `SendGrid${statusCode ? ` ${statusCode}` : ''}: ${rec.message}`,
+        ...(statusCode !== undefined ? { statusCode } : {}),
+      };
+    }
+  }
+  return { message: err instanceof Error ? err.message : String(err) };
+}
+
 class EmailService {
   private sendgridInitialized = false;
 
@@ -32,12 +75,21 @@ class EmailService {
         throw new Error('SENDGRID_API_KEY and MAIL_FROM are required when EMAIL_PROVIDER=sendgrid');
       }
       this.ensureSendgridConfigured();
-      await sgMail.send({
-        to: msg.to,
-        from: env.MAIL_FROM,
-        subject: msg.subject,
-        html: msg.html,
-      });
+      try {
+        await sgMail.send({
+          to: msg.to,
+          from: env.MAIL_FROM,
+          subject: msg.subject,
+          html: msg.html,
+        });
+      } catch (err) {
+        const { message, statusCode } = extractSendGridError(err);
+        const wrapped = new Error(message) as Error & { statusCode?: number };
+        if (statusCode !== undefined) {
+          wrapped.statusCode = statusCode;
+        }
+        throw wrapped;
+      }
       logger.info({ to: msg.to, subject: msg.subject, provider: 'sendgrid' }, 'email sent');
       return { provider: 'sendgrid' };
     }
@@ -53,7 +105,7 @@ class EmailService {
   async sendOtpEmail(email: string, otp: string, ttlMinutes: number) {
     return this.dispatch({
       to: email,
-      subject: 'Your Rail Genie verification code',
+      subject: 'Your Rail Yatra verification code',
       html: getOtpTemplate(otp, ttlMinutes),
     });
   }
@@ -61,7 +113,7 @@ class EmailService {
   async sendWelcomeEmail(email: string, firstName: string) {
     return this.dispatch({
       to: email,
-      subject: 'Welcome to Rail Genie — Email Verified',
+      subject: 'Welcome to Rail Yatra — Email Verified',
       html: getWelcomeTemplate(firstName),
     });
   }
@@ -69,7 +121,7 @@ class EmailService {
   async sendBookingConfirmedEmail(email: string, data: BookingTemplateData) {
     return this.dispatch({
       to: email,
-      subject: `Rail Genie Booking Confirmed${data.pnr ? ` — PNR ${data.pnr}` : ''}`,
+      subject: `Rail Yatra Booking Confirmed${data.pnr ? ` — PNR ${data.pnr}` : ''}`,
       html: getBookingConfirmedTemplate(data),
     });
   }
@@ -77,7 +129,7 @@ class EmailService {
   async sendBookingFailedEmail(email: string, data: BookingTemplateData) {
     return this.dispatch({
       to: email,
-      subject: `Rail Genie Booking Unsuccessful${data.pnr ? ` — PNR ${data.pnr}` : ''}`,
+      subject: `Rail Yatra Booking Unsuccessful${data.pnr ? ` — PNR ${data.pnr}` : ''}`,
       html: getBookingFailedTemplate(data),
     });
   }
@@ -85,7 +137,7 @@ class EmailService {
   async sendBookingCancelledEmail(email: string, data: BookingTemplateData) {
     return this.dispatch({
       to: email,
-      subject: `Rail Genie Booking Cancelled${data.pnr ? ` — PNR ${data.pnr}` : ''}`,
+      subject: `Rail Yatra Booking Cancelled${data.pnr ? ` — PNR ${data.pnr}` : ''}`,
       html: getBookingCancelledTemplate(data),
     });
   }

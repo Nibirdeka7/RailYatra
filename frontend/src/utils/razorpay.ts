@@ -72,7 +72,7 @@ export function openRazorpayCheckout(params: {
     amount: Math.round(params.amountInRupees * 100),
     currency: params.currency ?? 'INR',
     order_id: params.orderId,
-    name: 'Rail Genie',
+    name: 'Rail Yatra',
     description: params.description ?? 'Train Ticket Booking',
     prefill: {
       name: params.user ? `${params.user.firstName ?? ''} ${params.user.lastName ?? ''}`.trim() : '',

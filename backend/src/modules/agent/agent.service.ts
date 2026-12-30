@@ -23,6 +23,7 @@ import type {
 } from './state/agent.state.js';
 import { mapUsageEvent } from './streaming/eventMapper.js';
 import type { AgentSseEventType } from './streaming/sse.js';
+import { stripThinkingTags } from './streaming/thinkingStripper.js';
 
 export interface RunAgentTurnParams {
   conversationId: string;
@@ -82,7 +83,7 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
   );
 
   const lastAiMessage = [...finalState.messages].reverse().find((m) => m.getType() === 'ai');
-  const reply = lastAiMessage ? extractTextContent(lastAiMessage.content) : '';
+  const reply = lastAiMessage ? stripThinkingTags(extractTextContent(lastAiMessage.content)) : '';
   const usage = buildUsageRecord(
     model.modelId,
     finalState.turnInputTokens,

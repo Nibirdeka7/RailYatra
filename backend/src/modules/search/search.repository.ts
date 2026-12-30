@@ -4,6 +4,7 @@ import {
   SeatStatus,
   type SeatType,
 } from '../../generated/prisma/client.js';
+import { resolveStationAliasCode } from './stationAliases.js';
 
 export interface StationMatchRow {
   id: string;
@@ -16,16 +17,18 @@ export interface StationMatchRow {
 }
 
 /**
- * Fuzzy station search using PostgreSQL `pg_trgm` `similarity()` plus `ILIKE`
- * prefix fallback via strictly parameterized raw SQL.
+ * Fuzzy station search using exact code, normalized legacy/typo aliases,
+ * `ILIKE` prefix fallback, and PostgreSQL `pg_trgm` `similarity()` strictly
+ * on `name`, `city`, and `code` (never unrelated `description` text).
  */
 export async function fuzzySearchStations(
   query: string,
   limit: number,
-  minSimilarity = 0.2,
+  minSimilarity = 0.25,
 ): Promise<StationMatchRow[]> {
   const trimmed = query.trim();
   const prefix = `${trimmed}%`;
+  const aliasCode = resolveStationAliasCode(trimmed) ?? '';
 
   return prisma.$queryRaw<StationMatchRow[]>`
     SELECT
@@ -36,32 +39,26 @@ export async function fuzzySearchStations(
       "state",
       "description",
       GREATEST(
-        CASE WHEN LOWER("code") = LOWER(${trimmed}) THEN 2.0 ELSE 0.0 END,
+        CASE WHEN LOWER("code") = LOWER(${trimmed}) THEN 3.0 ELSE 0.0 END,
+        CASE WHEN ${aliasCode} <> '' AND LOWER("code") = LOWER(${aliasCode}) THEN 2.5 ELSE 0.0 END,
         CASE WHEN "code" ILIKE ${prefix} THEN 1.2 ELSE 0.0 END,
         CASE WHEN "name" ILIKE ${prefix} OR "city" ILIKE ${prefix} THEN 1.0 ELSE 0.0 END,
         similarity(LOWER("name"), LOWER(${trimmed})),
         similarity(LOWER("city"), LOWER(${trimmed})),
-        similarity(LOWER("code"), LOWER(${trimmed})),
-        word_similarity(LOWER(${trimmed}), LOWER("name")),
-        word_similarity(LOWER(${trimmed}), LOWER("city"))
+        similarity(LOWER("code"), LOWER(${trimmed}))
       )::float8 AS "score"
     FROM "stations"
     WHERE
       LOWER("code") = LOWER(${trimmed})
+      OR (${aliasCode} <> '' AND LOWER("code") = LOWER(${aliasCode}))
       OR "code" ILIKE ${prefix}
       OR "name" ILIKE ${prefix}
       OR "city" ILIKE ${prefix}
       OR similarity(LOWER("name"), LOWER(${trimmed})) >= ${minSimilarity}
       OR similarity(LOWER("city"), LOWER(${trimmed})) >= ${minSimilarity}
       OR similarity(LOWER("code"), LOWER(${trimmed})) >= ${minSimilarity}
-      OR word_similarity(LOWER(${trimmed}), LOWER("name")) >= ${minSimilarity}
-      OR word_similarity(LOWER(${trimmed}), LOWER("city")) >= ${minSimilarity}
     ORDER BY
       "score" DESC,
-      GREATEST(
-        strict_word_similarity(LOWER(${trimmed}), LOWER("name")),
-        strict_word_similarity(LOWER(${trimmed}), LOWER("city"))
-      ) DESC,
       GREATEST(
         similarity(LOWER("name"), LOWER(${trimmed})),
         similarity(LOWER("city"), LOWER(${trimmed}))

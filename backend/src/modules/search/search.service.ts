@@ -36,7 +36,7 @@ function isLockActive(status: SeatStatus, lockExpiresAt: Date | null, nowMs: num
 }
 
 export async function autocompleteStations(query: AutocompleteQuery) {
-  const rows = await searchRepo.fuzzySearchStations(query.q, query.limit, 0.2);
+  const rows = await searchRepo.fuzzySearchStations(query.q, query.limit, 0.25);
 
   return rows.map((row) => {
     const desc = sanitizeCatalogText(row.description);

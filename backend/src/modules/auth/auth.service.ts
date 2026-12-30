@@ -542,36 +542,29 @@ export async function createEvalSyntheticUserToken(input?: EvalTokenBody) {
   const expiresAt = new Date(Date.now() + ttlDays * 24 * 60 * 60 * 1000);
   const { rawToken, tokenHash } = generateMcpPat();
 
-  const result = await prisma.$transaction(async (tx) => {
-    const user = await authRepo.createUser(
-      {
-        firstName: 'Eval',
-        lastName: 'Synthetic',
-        email,
-        emailVerified: true,
-        role: UserRole.USER,
-      },
-      tx,
-    );
-
-    const tokenRecord = await authRepo.createMcpTokenRecord(
-      {
-        userId: user.id,
-        name: input?.name ?? `eval-${syntheticId.slice(0, 8)}`,
-        tokenHash,
-        expiresAt,
-      },
-      tx,
-    );
-
-    return { user, tokenRecord };
+  const created = await authRepo.createUserWithMcpToken({
+    firstName: 'Eval',
+    lastName: 'Synthetic',
+    email,
+    emailVerified: true,
+    role: UserRole.USER,
+    token: {
+      name: input?.name ?? `eval-${syntheticId.slice(0, 8)}`,
+      tokenHash,
+      expiresAt,
+    },
   });
 
+  const tokenRecord = created.mcpTokens[0];
+  if (!tokenRecord) {
+    throw new Error('Failed to create eval synthetic MCP token record');
+  }
+
   return {
-    userId: result.user.id,
-    email: result.user.email,
-    tokenId: result.tokenRecord.id,
-    expiresAt: result.tokenRecord.expiresAt,
+    userId: created.id,
+    email: created.email,
+    tokenId: tokenRecord.id,
+    expiresAt: tokenRecord.expiresAt,
     token: rawToken,
   };
 }

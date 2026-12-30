@@ -398,7 +398,7 @@ export async function capturePaymentAtomically(params: {
         },
       };
     },
-    { maxWait: 5_000, timeout: 15_000 },
+    { maxWait: 10_000, timeout: 20_000 },
   );
 
   if (eventToEmit) {
@@ -518,7 +518,7 @@ export async function failPaymentAtomically(params: {
 
       return { outcome: { status: 'failed' }, eventToEmit: emitted };
     },
-    { maxWait: 5_000, timeout: 15_000 },
+    { maxWait: 10_000, timeout: 20_000 },
   );
 
   if (eventToEmit) {

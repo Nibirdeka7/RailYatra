@@ -16,7 +16,7 @@ export function computeTotalFare(prices: Array<Prisma.Decimal | string | number>
 }
 
 /**
- * Generates a 10-character Rail Genie PNR (e.g. `RG48291037`).
+ * Generates a 10-character Rail Yatra PNR (e.g. `RG48291037`).
  */
 export function generatePnr(): string {
   const digits = randomInt(10_000_000, 100_000_000).toString();

@@ -16,44 +16,37 @@ export function BrandMark({ className, inverted = false }: BrandMarkProps) {
       aria-hidden="true"
       className={cn('shrink-0', className)}
     >
-      <rect
-        width="24"
-        height="24"
-        rx="6"
-        fill={inverted ? '#FFFFFF' : '#0B1220'}
+      <rect width="24" height="24" rx="5" fill={inverted ? '#FFFFFF' : '#0B1220'} />
+      <path
+        d="M6.5 18.5L10.2 5.5"
+        stroke={inverted ? '#0B1220' : '#FFFFFF'}
+        strokeWidth="2"
+        strokeLinecap="round"
       />
       <path
-        d="M7.5 18.5L10.4 6.5"
+        d="M17.5 18.5L13.8 5.5"
         stroke={inverted ? '#0B1220' : '#FFFFFF'}
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M8.5 15.2H15.5"
+        stroke="#1D4ED8"
         strokeWidth="1.75"
         strokeLinecap="round"
       />
       <path
-        d="M16.5 18.5L13.6 6.5"
-        stroke={inverted ? '#0B1220' : '#FFFFFF'}
+        d="M9.6 11.4H14.4"
+        stroke="#1D4ED8"
         strokeWidth="1.75"
         strokeLinecap="round"
       />
       <path
-        d="M9.1 14.5H14.9"
-        stroke={inverted ? '#0B1220' : '#FFFFFF'}
-        strokeWidth="1.35"
+        d="M10.7 7.8H13.3"
+        stroke={inverted ? '#475467' : '#FFFFFF'}
+        strokeWidth="1.5"
         strokeLinecap="round"
-        strokeOpacity="0.55"
-      />
-      <path
-        d="M10.1 10.6H13.9"
-        stroke={inverted ? '#0B1220' : '#FFFFFF'}
-        strokeWidth="1.35"
-        strokeLinecap="round"
-        strokeOpacity="0.55"
-      />
-      <path
-        d="M9.5 6.8L12 4.4L14.5 6.8"
-        stroke={inverted ? '#1D4ED8' : '#60A5FA'}
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        strokeOpacity="0.65"
       />
     </svg>
   );

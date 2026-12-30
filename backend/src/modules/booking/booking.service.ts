@@ -318,7 +318,7 @@ export async function createBooking(
       });
 
       return record;
-    }, { maxWait: 5_000, timeout: 15_000 });
+    }, { maxWait: 10_000, timeout: 20_000 });
 
     createdBooking = booking;
 
@@ -335,7 +335,7 @@ export async function createBooking(
       userId,
       idempotencyKey: `${input.idempotencyKey}-payment`,
       expireAt,
-      description: `Rail Genie ticket ${booking.pnr} (${booking.trainNumber})`,
+      description: `Rail Yatra ticket ${booking.pnr} (${booking.trainNumber})`,
       ...(userRecord
         ? {
             customer: {
@@ -408,7 +408,7 @@ export async function createBooking(
             bookingId: bookingToFail.id,
             seatIds: bookingToFail.seats.map((s) => s.seatId),
           });
-        }, { maxWait: 5_000, timeout: 15_000 });
+        }, { maxWait: 10_000, timeout: 20_000 });
       } catch (cleanupErr) {
         logger.error(
           {
@@ -503,7 +503,7 @@ export async function cancelBooking(bookingId: string, userId: string, correlati
       },
       tx,
     );
-  }, { maxWait: 5_000, timeout: 15_000 });
+  }, { maxWait: 10_000, timeout: 20_000 });
 
   await bookingEvents.publish({
     bookingId: existing.id,

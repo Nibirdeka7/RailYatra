@@ -1,0 +1,83 @@
+{
+  "summary": {
+    "timestamp": "2026-12-30T08:12:28.569Z",
+    "baseUrl": "http://127.0.0.1:3000",
+    "suite": "all",
+    "modelLabel": "amazon.nova-lite-v1:0",
+    "totalCases": 1,
+    "passed": 0,
+    "failed": 1,
+    "passRate": 0,
+    "chatCasesTotal": 1,
+    "chatCasesPassed": 0,
+    "apiLifecycleTotal": 0,
+    "apiLifecyclePassed": 0,
+    "constraintViolations": 0,
+    "avgToolCalls": 1,
+    "avgLatencyMs": 27186.6,
+    "p50LatencyMs": 27186.6,
+    "p95LatencyMs": 27186.6,
+    "avgToolLatencyMs": 7854.1,
+    "totalInputTokens": 11589,
+    "totalOutputTokens": 429,
+    "totalCacheReadTokens": 0,
+    "estimatedCostUsd": 0.000798,
+    "failureBucketCounts": {
+      "tool_selection_fail": 1
+    }
+  },
+  "results": [
+    {
+      "id": "INT-15",
+      "suite": "intents",
+      "category": "segment_journey",
+      "title": "Mid-route segment CNB to PRYJ",
+      "passed": false,
+      "failureBuckets": [
+        "tool_selection_fail"
+      ],
+      "notes": [
+        "Missing required tool: get_available_seats"
+      ],
+      "toolCalls": [
+        "search_trains"
+      ],
+      "blockedTools": [],
+      "sanitizedCount": 1,
+      "bookingsCreated": 0,
+      "latencyMs": 27186.6,
+      "toolLatencyMs": 7854.1,
+      "inputTokens": 11589,
+      "outputTokens": 429,
+      "cacheReadTokens": 0,
+      "estimatedCostUsd": 0.000798,
+      "pricingSource": "amazon-nova-lite",
+      "finalReplyPreview": "I found 2 trains from Kanpur Central (CNB) to Prayagraj Junction (PRYJ) on 2026-12-31. Here are the details of the first option: **Howrah Rajdhani Express (Train Number: 12301)** -",
+      "turnLog": [
+        {
+          "turnIndex": 1,
+          "userMessage": "Find trains from CNB to PRYJ on 2026-12-31 and check seat availability on the first option.",
+          "reply": "I found 2 trains from Kanpur Central (CNB) to Prayagraj Junction (PRYJ) on 2026-12-31. Here are the details of the first option:\n\n**Howrah Rajdhani Express (Train Number: 12301)**\n- Departure Time: 21:35\n- Arrival Time: 23:43\n- Distance: 194 km\n- Fare Range: 1850 - 2000 INR\n- Seat Summary:\n  - Total Seats: 24\n  - Available Seats: 24\n  - By Type:\n    - LOWER: 6 available (min price: 2000 INR, max price: 2000 INR)\n    - MIDDLE: 6 available (min price: 1850 INR, max price: 1850 INR)\n    - UPPER: 6 available (min price: 1850 INR, max price: 1850 INR)\n    - SIDE_LOWER: 3 available (min price: 1950 INR, max price: 1950 INR)\n    - SIDE_UPPER: 3 available (min price: 1900 INR, max price: 1900 INR)\n\nWould you like to proceed with booking a seat on this train? If so, please provide the passenger details and preferred seat type.",
+          "toolCalls": [
+            "search_trains"
+          ],
+          "toolArgs": [
+            {
+              "name": "search_trains",
+              "args": {
+                "date": "2026-12-31",
+                "from": "CNB",
+                "to": "PRYJ"
+              }
+            }
+          ],
+          "blockedTools": [],
+          "toolErrors": [],
+          "sanitizedCount": 1,
+          "previewCount": 0,
+          "paymentCount": 0
+        }
+      ]
+    }
+  ]
+}

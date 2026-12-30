@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import { LayoutGrid, Plus, Search, Trash2 } from 'lucide-react';
 import { adminApi } from '../api/admin.api';
 import {
   Button,
@@ -534,7 +534,7 @@ export function AdminPage() {
                 type="button"
                 variant="secondary"
                 size="sm"
-                icon={<Sparkles className="h-3 w-3" strokeWidth={1.75} />}
+                icon={<LayoutGrid className="h-3 w-3" strokeWidth={1.75} />}
                 onClick={() => setTrainForm({ ...trainForm, seats: generateStandardBerths() })}
               >
                 Generate 24 standard

@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="1200" height="740" role="img" aria-labelledby="title-agent desc-agent">
+  <title id="title-agent">Rail Yatra LangGraph.js Agent and Hard Guardrail Pipeline</title>
+  <desc id="desc-agent">Modular LangGraph.js agent turn flow with loadContext, agentReason, confirmationGate, mcpToolExecutor, postToolSync, checkpointing, and live SSE streaming into React cards.</desc>
+  <defs>
+    <style>
+      .sans { font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif; }
+      .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    </style>
+    <marker id="ag-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#475467" />
+    </marker>
+    <marker id="ag-cobalt" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#1D4ED8" />
+    </marker>
+    <marker id="ag-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#B45309" />
+    </marker>
+    <marker id="ag-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#047857" />
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="739" rx="16" fill="#FFFFFF" stroke="#E3E7ED" stroke-width="1" />
+
+  <!-- Header -->
+  <g transform="translate(36, 26)">
+    <rect width="28" height="28" rx="6" fill="#0B1220" />
+    <path d="M7.5 21.5L11.9 6.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+    <path d="M20.5 21.5L16.1 6.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+    <path d="M9.9 17.7H18.1" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round" />
+    <path d="M11.2 13.3H16.8" stroke="#1D4ED8" stroke-width="1.8" stroke-linecap="round" />
+    <path d="M12.5 9.1H15.5" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.7" />
+    <text x="40" y="20" class="sans" font-size="20" font-weight="700" fill="#0B1220">Rail Yatra — LangGraph.js Agent &amp; Hard Guardrail Pipeline</text>
+    <text x="40" y="40" class="mono" font-size="11.5" fill="#475467">modules/agent/ · state/ · prompts/ · nodes/ · edges/ · guardrails/ · mcp/ · llm/ · persistence/ · streaming/</text>
+  </g>
+  <line x1="36" y1="82" x2="1164" y2="82" stroke="#E3E7ED" stroke-width="1" />
+
+  <!-- Main StateGraph Container -->
+  <rect x="36" y="98" width="1128" height="332" rx="12" fill="#F6F7F9" stroke="#CBD2DC" stroke-width="1" />
+  <text x="54" y="120" class="mono" font-size="11" font-weight="600" fill="#667085">DECLARATIVE STATEGRAPH (graph.ts · PostgresSaver schema: &quot;langgraph&quot;)</text>
+
+  <!-- Row A: User Input -> loadContext -> agentReason -> END -->
+  <!-- User Input -->
+  <rect x="56" y="140" width="176" height="84" rx="10" fill="#0B1220" />
+  <text x="72" y="166" class="sans" font-size="13.5" font-weight="700" fill="#FFFFFF">User Input</text>
+  <text x="72" y="186" class="sans" font-size="11.5" fill="#CBD2DC">English or Hinglish</text>
+  <text x="72" y="204" class="mono" font-size="10.5" fill="#94A3B8">POST /api/chat</text>
+
+  <!-- loadContext -->
+  <rect x="276" y="140" width="232" height="84" rx="10" fill="#FFFFFF" stroke="#E3E7ED" stroke-width="1.3" />
+  <text x="292" y="164" class="mono" font-size="12.5" font-weight="700" fill="#0B1220">loadContext</text>
+  <text x="292" y="182" class="sans" font-size="11.5" fill="#475467">Verified auth context + IST date</text>
+  <text x="292" y="199" class="mono" font-size="10" fill="#667085">prompts/prompt.builder.ts</text>
+  <text x="292" y="213" class="mono" font-size="10" fill="#667085">resets per-turn step counters</text>
+
+  <!-- agentReason -->
+  <rect x="556" y="140" width="320" height="84" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5" />
+  <text x="572" y="164" class="mono" font-size="12.5" font-weight="700" fill="#0B1220">agentReason</text>
+  <text x="572" y="182" class="sans" font-size="11.5" fill="#1D4ED8">ChatBedrockConverse + bound MCP tools</text>
+  <text x="572" y="199" class="mono" font-size="10" fill="#475467">llm/bedrock.factory.ts + pricing.ts</text>
+  <text x="572" y="213" class="mono" font-size="10" fill="#475467">keeps toolConfig bound on synthesis turn</text>
+
+  <!-- END -->
+  <rect x="944" y="146" width="200" height="72" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.3" />
+  <text x="962" y="172" class="mono" font-size="12.5" font-weight="700" fill="#047857">END · Final Reply</text>
+  <text x="962" y="192" class="sans" font-size="11.5" fill="#475467">Markdown reply + usage</text>
+  <text x="962" y="207" class="mono" font-size="10" fill="#667085">persisted in checkpoint</text>
+
+  <!-- Row A Arrows -->
+  <path d="M 232 182 L 274 182" fill="none" stroke="#475467" stroke-width="1.6" marker-end="url(#ag-slate)" />
+  <path d="M 508 182 L 554 182" fill="none" stroke="#475467" stroke-width="1.6" marker-end="url(#ag-slate)" />
+  <path d="M 876 182 L 942 182" fill="none" stroke="#047857" stroke-width="1.6" marker-end="url(#ag-emerald)" />
+  <text x="909" y="174" text-anchor="middle" class="mono" font-size="10" fill="#047857">no tools</text>
+
+  <!-- Down connector: agentReason -> confirmationGate -->
+  <path d="M 656 224 L 656 266 L 230 266 L 230 296" fill="none" stroke="#B45309" stroke-width="1.6" marker-end="url(#ag-amber)" />
+  <rect x="366" y="255" width="166" height="20" rx="10" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1" />
+  <text x="449" y="269" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#B45309">pendingToolCalls &gt; 0</text>
+
+  <!-- Row B: confirmationGate -> mcpToolExecutor -> postToolSync -> loop back to agentReason -->
+  <!-- confirmationGate -->
+  <rect x="56" y="298" width="332" height="106" rx="10" fill="#FFFBEB" stroke="#B45309" stroke-width="1.5" />
+  <text x="72" y="322" class="mono" font-size="12.5" font-weight="700" fill="#0B1220">confirmationGate</text>
+  <text x="72" y="340" class="sans" font-size="11.5" fill="#B45309">Code-level guard (not prompt-only)</text>
+  <text x="72" y="359" class="mono" font-size="10" fill="#475467">guardrails/confirmation.guard.ts</text>
+  <text x="72" y="374" class="mono" font-size="10" fill="#475467">blocks unconfirmed create / cancel</text>
+  <text x="72" y="389" class="mono" font-size="10" fill="#475467">loop.guard.ts · maxToolSteps = 6</text>
+
+  <!-- mcpToolExecutor -->
+  <rect x="434" y="298" width="316" height="106" rx="10" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.4" />
+  <text x="450" y="322" class="mono" font-size="12.5" font-weight="700" fill="#0B1220">mcpToolExecutor</text>
+  <text x="450" y="340" class="sans" font-size="11.5" fill="#1D4ED8">In-process @modelcontextprotocol/client</text>
+  <text x="450" y="359" class="mono" font-size="10" fill="#475467">forwards Bearer + x-correlation-id</text>
+  <text x="450" y="374" class="mono" font-size="10" fill="#475467">emits blocked guardrail ToolMessages</text>
+  <text x="450" y="389" class="mono" font-size="10" fill="#475467">tracks latencyMs + sanitizedFlag</text>
+
+  <!-- postToolSync -->
+  <rect x="796" y="298" width="348" height="106" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.4" />
+  <text x="812" y="322" class="mono" font-size="12.5" font-weight="700" fill="#0B1220">postToolSync</text>
+  <text x="812" y="340" class="sans" font-size="11.5" fill="#047857">Extracts structuredContent artifacts</text>
+  <text x="812" y="359" class="mono" font-size="10" fill="#475467">preview_booking → activeConfirmation</text>
+  <text x="812" y="374" class="mono" font-size="10" fill="#475467">create_booking → pendingPayment + used</text>
+  <text x="812" y="389" class="mono" font-size="10" fill="#475467">cancel_booking → booking_updated SSE</text>
+
+  <!-- Row B Arrows -->
+  <path d="M 388 351 L 432 351" fill="none" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#ag-cobalt)" />
+  <path d="M 750 351 L 794 351" fill="none" stroke="#047857" stroke-width="1.6" marker-end="url(#ag-emerald)" />
+
+  <!-- Loop-back: postToolSync -> agentReason -->
+  <path d="M 970 298 L 970 266 L 784 266 L 784 226" fill="none" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#ag-cobalt)" />
+  <rect x="816" y="255" width="122" height="20" rx="10" fill="#1D4ED8" />
+  <text x="877" y="269" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#FFFFFF">agentReason &#x21BA;</text>
+
+  <!-- Amber Hard Guardrail Callout -->
+  <rect x="36" y="446" width="1128" height="62" rx="10" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.3" />
+  <rect x="52" y="463" width="128" height="26" rx="6" fill="#B45309" />
+  <text x="116" y="480" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#FFFFFF">SECURITY INVARIANT</text>
+  <text x="196" y="473" class="sans" font-size="12.5" font-weight="600" fill="#0B1220">userId is derived strictly from verified auth headers — never from LLM tool arguments.</text>
+  <text x="196" y="492" class="sans" font-size="11.5" fill="#B45309">create_booking requires a single-use, 5-min SHA-256 confirmationId + explicit affirmative reply (rejects negations &amp; questions).</text>
+
+  <!-- SSE Side-Rail Stream to React UI -->
+  <rect x="36" y="526" width="1128" height="148" rx="12" fill="#F6F7F9" stroke="#E3E7ED" stroke-width="1" />
+  <text x="54" y="548" class="mono" font-size="11" font-weight="600" fill="#667085">LIVE SSE SIDE-RAIL (streaming/eventMapper.ts + sse.ts → fetch() ReadableStream)</text>
+
+  <!-- Event Pills Box -->
+  <rect x="52" y="562" width="540" height="96" rx="10" fill="#FFFFFF" stroke="#E3E7ED" stroke-width="1.2" />
+  <text x="68" y="584" class="sans" font-size="12.5" font-weight="700" fill="#0B1220">Typed SSE Events on POST /api/chat</text>
+
+  <rect x="68" y="596" width="62" height="22" rx="6" fill="#F1F3F6" stroke="#E3E7ED" />
+  <text x="99" y="611" text-anchor="middle" class="mono" font-size="10.5" fill="#0B1220">token</text>
+  <rect x="138" y="596" width="90" height="22" rx="6" fill="#EFF6FF" stroke="#BFDBFE" />
+  <text x="183" y="611" text-anchor="middle" class="mono" font-size="10.5" fill="#1D4ED8">tool_start</text>
+  <rect x="236" y="596" width="80" height="22" rx="6" fill="#EFF6FF" stroke="#BFDBFE" />
+  <text x="276" y="611" text-anchor="middle" class="mono" font-size="10.5" fill="#1D4ED8">tool_end</text>
+  <rect x="324" y="596" width="114" height="22" rx="6" fill="#FFFBEB" stroke="#FDE68A" />
+  <text x="381" y="611" text-anchor="middle" class="mono" font-size="10.5" fill="#B45309">preview_ready</text>
+  <rect x="446" y="596" width="114" height="22" rx="6" fill="#ECFDF5" stroke="#A7F3D0" />
+  <text x="503" y="611" text-anchor="middle" class="mono" font-size="10.5" fill="#047857">payment_ready</text>
+
+  <rect x="68" y="625" width="128" height="22" rx="6" fill="#ECFDF5" stroke="#A7F3D0" />
+  <text x="132" y="640" text-anchor="middle" class="mono" font-size="10.5" fill="#047857">booking_updated</text>
+  <rect x="204" y="625" width="66" height="22" rx="6" fill="#F1F3F6" stroke="#E3E7ED" />
+  <text x="237" y="640" text-anchor="middle" class="mono" font-size="10.5" fill="#475467">usage</text>
+  <rect x="278" y="625" width="60" height="22" rx="6" fill="#F1F3F6" stroke="#E3E7ED" />
+  <text x="308" y="640" text-anchor="middle" class="mono" font-size="10.5" fill="#475467">done</text>
+  <rect x="346" y="625" width="66" height="22" rx="6" fill="#FEF2F2" stroke="#FECACA" />
+  <text x="379" y="640" text-anchor="middle" class="mono" font-size="10.5" fill="#B91C1C">error</text>
+
+  <!-- Arrow Events -> UI Cards -->
+  <path d="M 592 610 L 636 610" fill="none" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#ag-cobalt)" />
+
+  <!-- React UI Cards -->
+  <rect x="638" y="562" width="164" height="96" rx="10" fill="#FFFFFF" stroke="#E3E7ED" stroke-width="1.2" />
+  <text x="652" y="586" class="mono" font-size="11.5" font-weight="700" fill="#0B1220">ToolTraceList</text>
+  <text x="652" y="606" class="sans" font-size="11" fill="#475467">Collapsed accordion</text>
+  <text x="652" y="623" class="sans" font-size="11" fill="#047857">Sanitized notice pill</text>
+  <text x="652" y="640" class="sans" font-size="11" fill="#B45309">Guardrail blocked pill</text>
+
+  <rect x="814" y="562" width="166" height="96" rx="10" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.3" />
+  <text x="828" y="586" class="mono" font-size="11.5" font-weight="700" fill="#0B1220">BookingPreviewCard</text>
+  <text x="828" y="606" class="sans" font-size="11" fill="#475467">Berths &amp; exact fare</text>
+  <text x="828" y="623" class="sans" font-size="11" fill="#B45309">5-min quote timer</text>
+  <text x="828" y="640" class="sans" font-size="11" fill="#0B1220">Confirm &amp; hold button</text>
+
+  <rect x="992" y="562" width="156" height="96" rx="10" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.3" />
+  <text x="1006" y="586" class="mono" font-size="11.5" font-weight="700" fill="#0B1220">PaymentReadyCard</text>
+  <text x="1006" y="606" class="sans" font-size="11" fill="#475467">Mono PNR + 10-min</text>
+  <text x="1006" y="623" class="sans" font-size="11" fill="#047857">Razorpay / Sandbox</text>
+  <text x="1006" y="640" class="sans" font-size="11" fill="#1D4ED8">Live SSE status sync</text>
+
+  <!-- Legend -->
+  <g transform="translate(36, 688)">
+    <rect width="1128" height="36" rx="10" fill="#FFFFFF" stroke="#E3E7ED" stroke-width="1" />
+    <circle cx="24" cy="18" r="4" fill="#1D4ED8" />
+    <text x="35" y="22" class="sans" font-size="11" fill="#475467">Reasoning &amp; MCP execution</text>
+    <circle cx="222" cy="18" r="4" fill="#B45309" />
+    <text x="233" y="22" class="sans" font-size="11" fill="#475467">Code-enforced guardrail &amp; confirmation handle</text>
+    <circle cx="526" cy="18" r="4" fill="#047857" />
+    <text x="537" y="22" class="sans" font-size="11" fill="#475467">Artifact extraction &amp; completed reply</text>
+    <text x="1110" y="22" text-anchor="end" class="mono" font-size="10.5" fill="#667085">Single-flight 401 refresh + AbortController</text>
+  </g>
+</svg>

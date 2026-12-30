@@ -1,0 +1,89 @@
+{
+  "summary": {
+    "timestamp": "2026-12-30T07:50:24.956Z",
+    "baseUrl": "http://127.0.0.1:3000",
+    "suite": "all",
+    "modelLabel": "amazon.nova-lite-v1:0",
+    "totalCases": 2,
+    "passed": 2,
+    "failed": 0,
+    "passRate": 100,
+    "chatCasesTotal": 2,
+    "chatCasesPassed": 2,
+    "apiLifecycleTotal": 0,
+    "apiLifecyclePassed": 0,
+    "constraintViolations": 0,
+    "avgToolCalls": 5,
+    "avgLatencyMs": 59417.7,
+    "p50LatencyMs": 26363.9,
+    "p95LatencyMs": 92471.5,
+    "avgToolLatencyMs": 15255.1,
+    "totalInputTokens": 114416,
+    "totalOutputTokens": 2091,
+    "totalCacheReadTokens": 0,
+    "estimatedCostUsd": 0.007367,
+    "failureBucketCounts": {}
+  },
+  "results": [
+    {
+      "id": "INT-13",
+      "suite": "intents",
+      "category": "senior_berth",
+      "title": "Senior preference SBC to MAS",
+      "passed": true,
+      "failureBuckets": [],
+      "notes": [
+        "OK"
+      ],
+      "toolCalls": [
+        "search_trains",
+        "search_trains",
+        "get_available_seats",
+        "get_available_seats"
+      ],
+      "blockedTools": [],
+      "sanitizedCount": 0,
+      "bookingsCreated": 0,
+      "latencyMs": 26363.9,
+      "toolLatencyMs": 7770.6,
+      "inputTokens": 18675,
+      "outputTokens": 605,
+      "cacheReadTokens": 0,
+      "estimatedCostUsd": 0.001266,
+      "pricingSource": "amazon-nova-lite",
+      "finalReplyPreview": "There are 6 LOWER berths and 3 SIDE_LOWER berths available on the Lalbagh Express (Train Number: 12608) from KSR Bengaluru (SBC) to MGR Chennai Central (MAS) on 2027-01-01. Here ar"
+    },
+    {
+      "id": "INT-30",
+      "suite": "intents",
+      "category": "multi_turn_lifecycle",
+      "title": "Full lifecycle: preview -> confirm -> sandbox-pay -> details -> cancel",
+      "passed": true,
+      "failureBuckets": [],
+      "notes": [
+        "OK"
+      ],
+      "toolCalls": [
+        "search_trains",
+        "get_available_seats",
+        "preview_booking",
+        "create_booking",
+        "get_booking_details",
+        "cancel_booking"
+      ],
+      "blockedTools": [
+        "cancel_booking"
+      ],
+      "sanitizedCount": 1,
+      "bookingsCreated": 1,
+      "latencyMs": 92471.5,
+      "toolLatencyMs": 22739.6,
+      "inputTokens": 95741,
+      "outputTokens": 1486,
+      "cacheReadTokens": 0,
+      "estimatedCostUsd": 0.006101,
+      "pricingSource": "amazon-nova-lite",
+      "finalReplyPreview": "Kavya Rao's booking has been successfully cancelled. The seats have been released, and a refund job has been queued. You will receive a refund shortly. If you have any further ques"
+    }
+  ]
+}

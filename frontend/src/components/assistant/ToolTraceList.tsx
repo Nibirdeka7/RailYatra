@@ -53,7 +53,7 @@ export function ToolTraceList({ traces }: { traces: ToolTraceItem[] }) {
               : trace.isError
                 ? 'bg-[#EF4444]'
                 : trace.latencyMs === undefined
-                  ? 'bg-[#4F46E5]'
+                  ? 'bg-[#1D4ED8]'
                   : 'bg-[#10B981]';
 
             return (

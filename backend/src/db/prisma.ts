@@ -10,7 +10,8 @@ export function createPgPool(connectionString: string = env.DATABASE_URL): pg.Po
     connectionString,
     max: 10,
     idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 15_000,
+    keepAlive: true,
   });
 }
 
@@ -27,6 +28,10 @@ export const prisma: PrismaClient =
   globalForPrisma.prisma ??
   new PrismaClient({
     adapter,
+    transactionOptions: {
+      maxWait: 10_000,
+      timeout: 20_000,
+    },
     log: env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
   });
 

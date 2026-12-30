@@ -10,7 +10,7 @@ export function AssistantDrawer() {
     <Drawer
       open={open}
       onClose={close}
-      title="Rail Genie Assistant"
+      title="Booking Assistant"
       widthClassName="max-w-[440px]"
       hideHeader
     >

@@ -87,7 +87,7 @@ export function PaymentReadyCard({ payment, statusOverride }: PaymentReadyCardPr
         orderId,
         amountInRupees: Number(payment.amount),
         currency: payment.currency,
-        description: `Rail Genie PNR ${payment.pnr}`,
+        description: `Rail Yatra PNR ${payment.pnr}`,
         user,
         onSuccess: (resp) => {
           void (async () => {

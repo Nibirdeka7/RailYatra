@@ -126,13 +126,19 @@ export class RazorpayGateway implements PaymentGateway {
   }
 
   async fetchPayment(paymentId: string): Promise<FetchPaymentResult> {
-    const payment = await this.client.payments.fetch(paymentId);
-    return {
-      status: payment.status,
-      amount: Number(payment.amount) / 100,
-      method: payment.method,
-      rawResponse: payment,
-    };
+    try {
+      const payment = await this.client.payments.fetch(paymentId);
+      return {
+        status: payment.status,
+        amount: Number(payment.amount) / 100,
+        method: payment.method,
+        rawResponse: payment,
+      };
+    } catch (err) {
+      const description = extractRazorpayErrorMessage(err);
+      logger.error({ description, paymentId }, 'razorpay fetchPayment failed');
+      throw new BadRequestError(`Payment fetch error: ${description}`, ERROR_CODES.PAYMENT_FAILED);
+    }
   }
 
   async initiateRefund(
@@ -140,27 +146,39 @@ export class RazorpayGateway implements PaymentGateway {
     amount: number,
     notes: Record<string, string> = {},
   ): Promise<InitiateRefundResult> {
-    const refund = await this.client.payments.refund(paymentId, {
-      amount: toSubunits(amount),
-      notes,
-    });
+    try {
+      const refund = await this.client.payments.refund(paymentId, {
+        amount: toSubunits(amount),
+        notes,
+      });
 
-    logger.info({ gatewayRefundId: refund.id, paymentId, amount }, 'razorpay refund initiated');
+      logger.info({ gatewayRefundId: refund.id, paymentId, amount }, 'razorpay refund initiated');
 
-    return {
-      gatewayRefundId: refund.id,
-      status: refund.status,
-      amount: Number(refund.amount ?? 0) / 100,
-      rawResponse: refund,
-    };
+      return {
+        gatewayRefundId: refund.id,
+        status: refund.status,
+        amount: Number(refund.amount ?? 0) / 100,
+        rawResponse: refund,
+      };
+    } catch (err) {
+      const description = extractRazorpayErrorMessage(err);
+      logger.error({ description, paymentId, amount }, 'razorpay initiateRefund failed');
+      throw new BadRequestError(`Refund error: ${description}`, ERROR_CODES.PAYMENT_FAILED);
+    }
   }
 
   async fetchRefund(paymentId: string, refundId: string): Promise<FetchRefundResult> {
-    const refund = await this.client.payments.fetchRefund(paymentId, refundId);
-    return {
-      status: refund.status,
-      amount: Number(refund.amount ?? 0) / 100,
-      rawResponse: refund,
-    };
+    try {
+      const refund = await this.client.payments.fetchRefund(paymentId, refundId);
+      return {
+        status: refund.status,
+        amount: Number(refund.amount ?? 0) / 100,
+        rawResponse: refund,
+      };
+    } catch (err) {
+      const description = extractRazorpayErrorMessage(err);
+      logger.error({ description, paymentId, refundId }, 'razorpay fetchRefund failed');
+      throw new BadRequestError(`Refund fetch error: ${description}`, ERROR_CODES.PAYMENT_FAILED);
+    }
   }
 }

@@ -51,7 +51,7 @@ export function registerGetAvailableSeatsTool(server: McpServer): void {
     {
       title: 'Get Available Seats',
       description:
-        'List seats for a schedule with live segment-accurate availability (`segmentStatus`), seat numbers, berth types, and fares.',
+        'List seats for a schedule with live segment-accurate availability (`segmentStatus`), seat numbers, berth types, and fares. Always pass `fromSeq` and `toSeq` from `search_trains` when checking a specific origin-destination segment.',
       inputSchema,
       outputSchema,
       annotations: {

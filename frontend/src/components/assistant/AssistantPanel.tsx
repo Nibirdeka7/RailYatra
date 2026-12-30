@@ -5,8 +5,8 @@ import remarkGfm from 'remark-gfm';
 import {
   ArrowUp,
   Maximize2,
+  MessageSquare,
   Plus,
-  Sparkles,
   Square,
   X,
 } from 'lucide-react';
@@ -83,10 +83,12 @@ export function AssistantPanel({ mode = 'page' }: AssistantPanelProps) {
       {/* Clean header */}
       <header className="flex h-[60px] shrink-0 items-center justify-between gap-2 border-b border-[#E3E7ED] px-4">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#C7D2FE] bg-[#EEF2FF] text-[#4F46E5]">
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E3E7ED] bg-[#F1F3F6] text-[#475467]">
+            <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.75} />
           </span>
-          <span className="font-display text-sm font-semibold text-[#0B1220]">Rail Genie</span>
+          <span className="font-display text-sm font-semibold text-[#0B1220]">
+            Booking Assistant
+          </span>
         </div>
 
         <div className="flex items-center gap-1">
@@ -148,8 +150,8 @@ export function AssistantPanel({ mode = 'page' }: AssistantPanelProps) {
             <p className="py-12 text-center text-xs text-[#667085]">Loading conversation…</p>
           ) : messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#C7D2FE] bg-[#EEF2FF] text-[#4F46E5]">
-                <Sparkles className="h-5 w-5" strokeWidth={1.75} />
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E3E7ED] bg-[#F1F3F6] text-[#475467]">
+                <MessageSquare className="h-5 w-5" strokeWidth={1.75} />
               </div>
               <h2 className="font-display text-lg font-semibold text-[#0B1220]">
                 Ask in English or Hinglish
@@ -275,8 +277,8 @@ export function AssistantPanel({ mode = 'page' }: AssistantPanelProps) {
                 void submit(input);
               }
             }}
-            placeholder="Message Rail Genie…"
-            aria-label="Message Rail Genie"
+            placeholder="Message booking assistant…"
+            aria-label="Message booking assistant"
             disabled={isStreaming}
             className="max-h-[120px] flex-1 resize-none bg-transparent py-1 text-sm text-[#0B1220] placeholder:text-[#667085] focus:outline-none disabled:opacity-60"
           />

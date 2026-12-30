@@ -32,14 +32,14 @@ function wrapLayout(title: string, bodyHtml: string): string {
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 10px; background: #ffffff;">
       <div style="text-align: center; margin-bottom: 20px;">
-        <h2 style="color: #1D4ED8; margin: 0;">Rail Genie</h2>
-        <p style="margin: 6px 0 0; color: #4B5563; font-size: 14px;">${escapeHtml(title)}</p>
+        <h2 style="color: #0B1220; margin: 0;">Rail Yatra</h2>
+        <p style="margin: 6px 0 0; color: #475467; font-size: 14px;">${escapeHtml(title)}</p>
       </div>
       ${bodyHtml}
-      <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;" />
-      <p style="font-size: 13px; color: #6B7280; text-align: center; margin: 0;">
-        Safe Journey!<br />
-        <strong>Team Rail Genie</strong>
+      <hr style="border: none; border-top: 1px solid #E3E7ED; margin: 24px 0;" />
+      <p style="font-size: 13px; color: #667085; text-align: center; margin: 0;">
+        Safe Journey.<br />
+        <strong style="color: #0B1220;">Team Rail Yatra</strong>
       </p>
     </div>
   `;
@@ -51,7 +51,7 @@ export function getOtpTemplate(otp: string, ttlMinutes: number): string {
     `
       <p style="font-size: 16px; color: #111827;">Hi,</p>
       <p style="font-size: 15px; color: #374151;">
-        Welcome to <strong>Rail Genie</strong>. Use the verification code below to complete your sign-up:
+        Welcome to <strong>Rail Yatra</strong>. Use the verification code below to complete your sign-up:
       </p>
       <div style="text-align: center; margin: 28px 0;">
         <div style="display: inline-block; padding: 14px 28px; font-size: 32px; letter-spacing: 8px; font-weight: bold; background: #EFF6FF; border-radius: 8px; color: #1D4ED8; border: 1px solid #BFDBFE;">
@@ -72,15 +72,15 @@ export function getWelcomeTemplate(firstName: string): string {
     `
       <p style="font-size: 16px; color: #111827;">Hi <strong>${escapeHtml(firstName)}</strong>,</p>
       <p style="font-size: 15px; color: #374151;">
-        Welcome to <strong>Rail Genie</strong>! Your email is verified and your account is ready for seamless train bookings.
+        Welcome to <strong>Rail Yatra</strong>. Your email is verified and your account is ready for train bookings.
       </p>
       <div style="text-align: center; margin: 24px 0;">
-        <a href="${escapeHtml(loginUrl)}" style="display: inline-block; padding: 12px 24px; background: #1D4ED8; color: #ffffff; font-size: 15px; font-weight: bold; text-decoration: none; border-radius: 6px;">
-          Open Rail Genie
+        <a href="${escapeHtml(loginUrl)}" style="display: inline-block; padding: 12px 24px; background: #0B1220; color: #ffffff; font-size: 15px; font-weight: bold; text-decoration: none; border-radius: 6px;">
+          Open Rail Yatra
         </a>
       </div>
-      <p style="font-size: 14px; color: #4B5563;">
-        If you did not create this account, please contact Rail Genie support immediately.
+      <p style="font-size: 14px; color: #475467;">
+        If you did not create this account, please contact Rail Yatra support immediately.
       </p>
     `,
   );
@@ -110,7 +110,7 @@ const FAILURE_REASON_MESSAGES: Record<string, string> = {
 
 const CANCELLATION_REASON_MESSAGES: Record<string, string> = {
   user_cancelled: 'You requested to cancel this booking.',
-  schedule_cancelled: 'The train schedule for this booking was cancelled by Rail Genie.',
+  schedule_cancelled: 'The train schedule for this booking was cancelled by Rail Yatra.',
 };
 
 export function getBookingConfirmedTemplate(data: BookingTemplateData): string {
@@ -139,7 +139,7 @@ export function getBookingConfirmedTemplate(data: BookingTemplateData): string {
     'Booking Confirmed',
     `
       <p style="font-size: 16px; color: #111827;">Hi ${data.firstName ? `<strong>${escapeHtml(data.firstName)}</strong>` : 'there'},</p>
-      <p style="font-size: 15px; color: #374151;">Your Rail Genie booking has been confirmed.</p>
+      <p style="font-size: 15px; color: #374151;">Your Rail Yatra booking has been confirmed.</p>
       <div style="background: #EFF6FF; padding: 14px; border-radius: 8px; margin: 18px 0;">
         ${data.pnr ? `<p style="margin: 4px 0;"><strong>PNR:</strong> ${escapeHtml(data.pnr)}</p>` : ''}
         <p style="margin: 4px 0;"><strong>Booking ID:</strong> ${escapeHtml(data.bookingId)}</p>
@@ -154,7 +154,7 @@ export function getBookingConfirmedTemplate(data: BookingTemplateData): string {
       ${seatsHtml}
       ${passengersHtml}
       <div style="text-align: center; margin: 22px 0;">
-        <a href="${escapeHtml(bookingsUrl)}" style="display: inline-block; padding: 10px 20px; background: #1D4ED8; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold;">
+        <a href="${escapeHtml(bookingsUrl)}" style="display: inline-block; padding: 10px 20px; background: #0B1220; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold;">
           View Ticket
         </a>
       </div>
@@ -170,7 +170,7 @@ export function getBookingFailedTemplate(data: BookingTemplateData): string {
     'Booking Unsuccessful',
     `
       <p style="font-size: 16px; color: #111827;">Hi ${data.firstName ? `<strong>${escapeHtml(data.firstName)}</strong>` : 'there'},</p>
-      <p style="font-size: 15px; color: #374151;">We were unable to complete your Rail Genie booking.</p>
+      <p style="font-size: 15px; color: #374151;">We were unable to complete your Rail Yatra booking.</p>
       <div style="background: #FEF2F2; padding: 14px; border-radius: 8px; margin: 18px 0;">
         ${data.pnr ? `<p style="margin: 4px 0;"><strong>PNR:</strong> ${escapeHtml(data.pnr)}</p>` : ''}
         <p style="margin: 4px 0;"><strong>Booking ID:</strong> ${escapeHtml(data.bookingId)}</p>
@@ -197,7 +197,7 @@ export function getBookingCancelledTemplate(data: BookingTemplateData): string {
     'Booking Cancelled',
     `
       <p style="font-size: 16px; color: #111827;">Hi ${data.firstName ? `<strong>${escapeHtml(data.firstName)}</strong>` : 'there'},</p>
-      <p style="font-size: 15px; color: #374151;">Your Rail Genie booking has been cancelled.</p>
+      <p style="font-size: 15px; color: #374151;">Your Rail Yatra booking has been cancelled.</p>
       <div style="background: #F3F4F6; padding: 14px; border-radius: 8px; margin: 18px 0;">
         ${data.pnr ? `<p style="margin: 4px 0;"><strong>PNR:</strong> ${escapeHtml(data.pnr)}</p>` : ''}
         <p style="margin: 4px 0;"><strong>Booking ID:</strong> ${escapeHtml(data.bookingId)}</p>

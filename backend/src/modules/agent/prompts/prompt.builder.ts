@@ -31,7 +31,7 @@ export function formatIstDateTime(now: Date = new Date()): { istDate: string; is
 }
 
 /**
- * Dynamically assembles the Rail Genie system prompt with current IST date/time
+ * Dynamically assembles the Rail Yatra system prompt with current IST date/time
  * (Asia/Kolkata) for relative Hinglish/English dates ("kal"/"parso"), verified user
  * context metadata, and active preview handle status when present.
  */

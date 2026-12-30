@@ -201,6 +201,50 @@ export async function createMcpTokenRecord(
   });
 }
 
+export async function createUserWithMcpToken(
+  data: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    emailVerified: boolean;
+    role: UserRole;
+    token: {
+      name: string;
+      tokenHash: string;
+      expiresAt: Date | null;
+    };
+  },
+  db: DbClient = prisma,
+) {
+  return db.user.create({
+    data: {
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email,
+      emailVerified: data.emailVerified,
+      role: data.role,
+      mcpTokens: {
+        create: {
+          name: data.token.name,
+          tokenHash: data.token.tokenHash,
+          expiresAt: data.token.expiresAt,
+        },
+      },
+    },
+    select: {
+      id: true,
+      email: true,
+      mcpTokens: {
+        select: {
+          id: true,
+          expiresAt: true,
+        },
+        take: 1,
+      },
+    },
+  });
+}
+
 export async function listMcpTokensForUser(userId: string, db: DbClient = prisma) {
   return db.mcpToken.findMany({
     where: { userId },

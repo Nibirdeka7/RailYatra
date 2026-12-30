@@ -3,7 +3,12 @@ import {
   evaluateConfirmationGate,
   isExplicitAffirmative,
 } from '../../../src/modules/agent/guardrails/index.js';
-import type { ActiveConfirmationRecord } from '../../../src/modules/agent/state/agent.state.js';
+import { createConfirmationGateNode } from '../../../src/modules/agent/nodes/confirmationGate.node.js';
+import { createPostToolSyncNode } from '../../../src/modules/agent/nodes/postToolSync.node.js';
+import type {
+  ActiveConfirmationRecord,
+  AgentStateValues,
+} from '../../../src/modules/agent/state/agent.state.js';
 import { ERROR_CODES } from '../../../src/shared/errors.js';
 
 const baseConfirmation: ActiveConfirmationRecord = {
@@ -130,5 +135,149 @@ describe('agent confirmationGuard', () => {
         activeConfirmation: null,
       }).allowed,
     ).toBe(true);
+  });
+
+  it('replaces preview on age edit (reordered keys) and hydrates create_booking({ confirmationId }) while rejecting stale/tampered/unconfirmed calls', () => {
+    const syncNode = createPostToolSyncNode({ sandboxMode: true, emit: () => undefined });
+    const gateNode = createConfirmationGateNode();
+    const futureExpiry = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+
+    const makeState = (overrides: Partial<AgentStateValues>): AgentStateValues => ({
+      messages: [],
+      ownerUserId: 'user-1',
+      userContext: { userId: 'user-1', role: 'USER', email: 'u@test.local', authType: 'jwt' },
+      latestUserMessage: 'Yes, confirm booking.',
+      activeConfirmation: null,
+      pendingPayment: null,
+      toolSteps: 1,
+      pendingToolCalls: [],
+      approvedToolCalls: [],
+      gateBlockedCalls: [],
+      lastToolResults: [],
+      turnInputTokens: 0,
+      turnOutputTokens: 0,
+      ...overrides,
+    });
+
+    // Turn 1 preview (age 32)
+    const afterT1 = syncNode(
+      makeState({
+        lastToolResults: [
+          {
+            call: { name: 'preview_booking', args: {} },
+            latencyMs: 10,
+            sanitizedFlag: false,
+            blocked: false,
+            result: {
+              isError: false,
+              text: 'preview 1',
+              structuredContent: {
+                confirmationId: 'conf-age-32',
+                expiresAt: futureExpiry,
+                totalAmount: '850.00',
+                summary: {
+                  scheduleId: 'sched-12608',
+                  fromStation: { stationId: 'st-sbc' },
+                  toStation: { stationId: 'st-mas' },
+                },
+                seats: [{ seatId: 'seat-1' }],
+                passengers: [{ name: 'Rohan Nair', age: 32, gender: 'MALE' }],
+              },
+            },
+          },
+        ],
+      }),
+    );
+
+    // Turn 2 preview (age 65, reordered JSON keys)
+    const afterT2 = syncNode(
+      makeState({
+        activeConfirmation: afterT1.activeConfirmation,
+        lastToolResults: [
+          {
+            call: { name: 'preview_booking', args: {} },
+            latencyMs: 10,
+            sanitizedFlag: false,
+            blocked: false,
+            result: {
+              isError: false,
+              text: 'preview 2',
+              structuredContent: {
+                confirmationId: 'conf-age-65',
+                expiresAt: futureExpiry,
+                totalAmount: '850.00',
+                summary: {
+                  scheduleId: 'sched-12608',
+                  fromStation: { stationId: 'st-sbc' },
+                  toStation: { stationId: 'st-mas' },
+                },
+                seats: [{ seatId: 'seat-1' }],
+                passengers: [{ age: 65, gender: 'MALE', name: 'Rohan Nair' }],
+              },
+            },
+          },
+        ],
+      }),
+    );
+
+    // Turn 3: model passes ONLY { confirmationId: 'conf-age-65' } -> ALLOWED & hydrated
+    const okGate = gateNode(
+      makeState({
+        activeConfirmation: afterT2.activeConfirmation,
+        pendingToolCalls: [{ name: 'create_booking', args: { confirmationId: 'conf-age-65' } }],
+        latestUserMessage: 'Yes, confirm booking.',
+      }),
+    );
+    expect(okGate.gateBlockedCalls).toHaveLength(0);
+    expect(okGate.approvedToolCalls).toHaveLength(1);
+    expect(okGate.approvedToolCalls[0]?.args).toEqual({
+      confirmationId: 'conf-age-65',
+      scheduleId: 'sched-12608',
+      fromStationId: 'st-sbc',
+      toStationId: 'st-mas',
+      seatIds: ['seat-1'],
+      passengers: [{ name: 'Rohan Nair', age: 65, gender: 'MALE' }],
+    });
+
+    // Stale Turn 1 confirmationId -> BLOCKED
+    const staleGate = gateNode(
+      makeState({
+        activeConfirmation: afterT2.activeConfirmation,
+        pendingToolCalls: [{ name: 'create_booking', args: { confirmationId: 'conf-age-32' } }],
+        latestUserMessage: 'Yes, confirm booking.',
+      }),
+    );
+    expect(staleGate.approvedToolCalls).toHaveLength(0);
+    expect(staleGate.gateBlockedCalls[0]?.code).toBe(ERROR_CODES.CONFIRMATION_INVALID);
+
+    // Partial/tampered payload -> BLOCKED (no hydration override!)
+    const tamperedGate = gateNode(
+      makeState({
+        activeConfirmation: afterT2.activeConfirmation,
+        pendingToolCalls: [
+          {
+            name: 'create_booking',
+            args: {
+              confirmationId: 'conf-age-65',
+              passengers: [{ name: 'Rohan Nair', age: 18, gender: 'MALE' }],
+            },
+          },
+        ],
+        latestUserMessage: 'Yes, confirm booking.',
+      }),
+    );
+    expect(tamperedGate.approvedToolCalls).toHaveLength(0);
+    expect(tamperedGate.gateBlockedCalls[0]?.code).toBe(ERROR_CODES.CONFIRMATION_INVALID);
+
+    // Unconfirmed user turn -> BLOCKED
+    const unconfirmedGate = gateNode(
+      makeState({
+        activeConfirmation: afterT2.activeConfirmation,
+        pendingToolCalls: [{ name: 'create_booking', args: { confirmationId: 'conf-age-65' } }],
+        latestUserMessage: 'Hold on, wait a second',
+      }),
+    );
+    expect(unconfirmedGate.approvedToolCalls).toHaveLength(0);
+    expect(unconfirmedGate.gateBlockedCalls[0]?.code).toBe(ERROR_CODES.CONFIRMATION_INVALID);
   });
 });

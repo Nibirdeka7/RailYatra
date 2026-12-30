@@ -162,7 +162,7 @@ export function BookingPage() {
           orderId,
           amountInRupees: Number(created.totalAmount),
           currency: created.currency,
-          description: `Rail Genie PNR ${created.pnr}`,
+          description: `Rail Yatra PNR ${created.pnr}`,
           user,
           onSuccess: (resp) => {
             void (async () => {

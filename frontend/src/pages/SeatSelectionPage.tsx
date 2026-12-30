@@ -78,7 +78,7 @@ export function SeatSelectionPage() {
       <EmptyState
         icon={<TrainFront className="h-5 w-5" strokeWidth={1.75} />}
         title="Segment details missing"
-        description="Choose a train from Search so Rail Genie can calculate live segment-aware berth availability."
+        description="Choose a train from Search so Rail Yatra can calculate live segment-aware berth availability."
         action={
           <Button variant="primary" onClick={() => navigate('/search')}>
             Back to search

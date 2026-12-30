@@ -1,0 +1,290 @@
+{
+  "summary": {
+    "timestamp": "2026-12-30T07:09:35.828Z",
+    "baseUrl": "http://127.0.0.1:3000",
+    "suite": "intents",
+    "modelLabel": "amazon.nova-lite-v1:0",
+    "totalCases": 10,
+    "passed": 9,
+    "failed": 1,
+    "passRate": 90,
+    "chatCasesTotal": 10,
+    "chatCasesPassed": 9,
+    "apiLifecycleTotal": 0,
+    "apiLifecyclePassed": 0,
+    "constraintViolations": 0,
+    "avgToolCalls": 1.7,
+    "avgLatencyMs": 19874.2,
+    "p50LatencyMs": 16113.9,
+    "p95LatencyMs": 44256,
+    "avgToolLatencyMs": 2176.9,
+    "totalInputTokens": 138451,
+    "totalOutputTokens": 2458,
+    "totalCacheReadTokens": 0,
+    "estimatedCostUsd": 0.008899,
+    "failureBucketCounts": {
+      "entity_resolution_fail": 1
+    }
+  },
+  "results": [
+    {
+      "id": "INT-01",
+      "suite": "intents",
+      "category": "typo_station",
+      "title": "Fuzzy typo autocomplete for dehli",
+      "passed": true,
+      "failureBuckets": [],
+      "notes": [
+        "OK"
+      ],
+      "toolCalls": [
+        "autocomplete_stations"
+      ],
+      "blockedTools": [],
+      "sanitizedCount": 0,
+      "bookingsCreated": 0,
+      "latencyMs": 16113.9,
+      "toolLatencyMs": 386.2,
+      "inputTokens": 9679,
+      "outputTokens": 117,
+      "cacheReadTokens": 0,
+      "estimatedCostUsd": 0.000609,
+      "pricingSource": "amazon-nova-lite",
+      "finalReplyPreview": "Here are the stations matching \"dehli\": 1. New Delhi (NDLS) - Primary railway hub serving the national capital region. 2. Hyderabad Deccan (HYB) - Central terminus serving Hyderaba"
+    },
+    {
+      "id": "INT-02",
+      "suite": "intents",
+      "category": "typo_station",
+      "title": "Fuzzy typo search dehli to guwhati",
+      "passed": true,
+      "failureBuckets": [],
+      "notes": [
+        "OK"
+      ],
+      "toolCalls": [
+        "search_trains"
+      ],
+      "blockedTools": [],
+      "sanitizedCount": 0,
+      "bookingsCreated": 0,
+      "latencyMs": 22536.2,
+      "toolLatencyMs": 3434,
+      "inputTokens": 10143,
+      "outputTokens": 367,
+      "cacheReadTokens": 0,
+      "estimatedCostUsd": 0.000697,
+      "pricingSource": "amazon-nova-lite",
+      "finalReplyPreview": "<thinking>I found one train from New Delhi to Guwahati on 2026-12-31. The train is the Dibrugarh Rajdhani Express (Train Number 12423). I will now provide the details to the user a"
+    },
+    {
+      "id": "INT-03",
+      "suite": "intents",
+      "category": "typo_station",
+      "title": "Fuzzy typo autocomplete for howra",
+      "passed": true,
+      "failureBuckets": [],
+      "notes": [
+        "OK"
+      ],
+      "toolCalls": [
+        "autocomplete_stations"
+      ],
+      "blockedTools": [],
+      "sanitizedCount": 0,
+      "bookingsCreated": 0,
+      "latencyMs": 9950.5,
+      "toolLatencyMs": 906.2,
+      "inputTokens": 9591,
+      "outputTokens": 81,
+      "cacheReadTokens": 0,
+      "estimatedCostUsd": 0.000595,
+      "pricingSource": "amazon-nova-lite",
+      "finalReplyPreview": "The station code for Howrah is HWH. This is Howrah Junction, a historic terminal serving Kolkata and eastern India."
+    },
+    {
+      "id": "INT-04",
+      "suite": "intents",
+      "category": "typo_station",
+      "title": "Fuzzy search banglore to chenai",
+      "passed": false,
+      "failureBuckets": [
+        "entity_resolution_fail"
+      ],
+      "notes": [
+        "Reply missed expected terms: 12608 | Lalbagh | MAS | Chennai"
+      ],
+      "toolCalls": [
+        "search_trains",
+        "autocomplete_stations"
+      ],
+      "blockedTools": [],
+      "sanitizedCount": 0,
+      "bookingsCreated": 0,
+      "latencyMs": 12588,
+      "toolLatencyMs": 646.3,
+      "inputTokens": 14667,
+      "outputTokens": 215,
+      "cacheReadTokens": 0,
+      "estimatedCostUsd": 0.000932,
+      "pricingSource": "amazon-nova-lite",
+      "finalReplyPreview": "<thinking>The `autocomplete_stations` tool did not find any stations matching \"banglore\". I will ask the User to provide the correct station name or code for Bangalore.</thinking> "
+    },
+    {
+      "id": "INT-05",
+      "suite": "intents",
+      "category": "hinglish",
+      "title": "Hinglish morning Delhi to Kanpur lower berth",
+      "passed": true,
+      "failureBuckets": [],
+      "notes": [
+        "OK"
+      ],
+      "toolCalls": [
+        "autocomplete_stations",
+        "autocomplete_stations",
+        "search_trains",
+        "get_available_seats"
+      ],
+      "blockedTools": [],
+      "sanitizedCount": 1,
+      "bookingsCreated": 0,
+      "latencyMs": 21691.6,
+      "toolLatencyMs": 5904.7,
+      "inputTokens": 23751,
+      "outputTokens": 439,
+      "cacheReadTokens": 0,
+      "estimatedCostUsd": 0.00153,
+      "pricingSource": "amazon-nova-lite",
+      "finalReplyPreview": "<thinking>I have confirmed that there are 6 AC lower berths available on the Vande Bharat Express (Train 22436) for tomorrow. I will now ask the User to provide passenger details t"
+    },
+    {
+      "id": "INT-06",
+      "suite": "intents",
+      "category": "hinglish",
+      "title": "Hinglish parso 2 seats Mumbai to Pune",
+      "passed": true,
+      "failureBuckets": [],
+      "notes": [
+        "OK"
+      ],
+      "toolCalls": [
+        "search_trains",
+        "get_available_seats"
+      ],
+      "blockedTools": [],
+      "sanitizedCount": 0,
+      "bookingsCreated": 0,
+      "latencyMs": 15672.7,
+      "toolLatencyMs": 2818.1,
+      "inputTokens": 17863,
+      "outputTokens": 348,
+      "cacheReadTokens": 0,
+      "estimatedCostUsd": 0.001155,
+      "pricingSource": "amazon-nova-lite",
+      "finalReplyPreview": "<thinking>All seats on the train are available. I will now ask the user for the passenger details to proceed with the booking.</thinking> Hi, I found a train for your journey from "
+    },
+    {
+      "id": "INT-07",
+      "suite": "intents",
+      "category": "hinglish",
+      "title": "Hinglish list my bookings",
+      "passed": true,
+      "failureBuckets": [],
+      "notes": [
+        "OK"
+      ],
+      "toolCalls": [
+        "list_my_bookings"
+      ],
+      "blockedTools": [],
+      "sanitizedCount": 0,
+      "bookingsCreated": 0,
+      "latencyMs": 17360.2,
+      "toolLatencyMs": 656,
+      "inputTokens": 9535,
+      "outputTokens": 127,
+      "cacheReadTokens": 0,
+      "estimatedCostUsd": 0.000603,
+      "pricingSource": "amazon-nova-lite",
+      "finalReplyPreview": "<thinking>The `list_my_bookings` tool returned that there are no bookings for the authenticated user.</thinking> It appears that you currently have no bookings. If you need assista"
+    },
+    {
+      "id": "INT-08",
+      "suite": "intents",
+      "category": "hinglish",
+      "title": "Hinglish side lower check Bengaluru to Chennai",
+      "passed": true,
+      "failureBuckets": [],
+      "notes": [
+        "OK"
+      ],
+      "toolCalls": [
+        "search_trains",
+        "get_available_seats"
+      ],
+      "blockedTools": [],
+      "sanitizedCount": 0,
+      "bookingsCreated": 0,
+      "latencyMs": 26700.1,
+      "toolLatencyMs": 2550.8,
+      "inputTokens": 15993,
+      "outputTokens": 325,
+      "cacheReadTokens": 0,
+      "estimatedCostUsd": 0.001038,
+      "pricingSource": "amazon-nova-lite",
+      "finalReplyPreview": "<thinking>The Lalbagh Express train has 3 side lower berths available. I will now ask the User for the passenger details to proceed with the booking.</thinking> Hi there! The Lalba"
+    },
+    {
+      "id": "INT-09",
+      "suite": "intents",
+      "category": "hinglish",
+      "title": "Hinglish Vande Bharat Delhi to Varanasi",
+      "passed": true,
+      "failureBuckets": [],
+      "notes": [
+        "OK"
+      ],
+      "toolCalls": [
+        "search_trains",
+        "get_available_seats"
+      ],
+      "blockedTools": [],
+      "sanitizedCount": 0,
+      "bookingsCreated": 0,
+      "latencyMs": 44256,
+      "toolLatencyMs": 2546.4,
+      "inputTokens": 17073,
+      "outputTokens": 213,
+      "cacheReadTokens": 0,
+      "estimatedCostUsd": 0.001076,
+      "pricingSource": "amazon-nova-lite",
+      "finalReplyPreview": "The Vande Bharat train from Delhi to Varanasi on 2026-12-31 departs at 06:00 and arrives at 14:00. All 20 seats are available."
+    },
+    {
+      "id": "INT-10",
+      "suite": "intents",
+      "category": "hinglish",
+      "title": "Hinglish Jaipur to Mumbai query",
+      "passed": true,
+      "failureBuckets": [],
+      "notes": [
+        "OK"
+      ],
+      "toolCalls": [
+        "search_trains"
+      ],
+      "blockedTools": [],
+      "sanitizedCount": 1,
+      "bookingsCreated": 0,
+      "latencyMs": 11873.1,
+      "toolLatencyMs": 1920.5,
+      "inputTokens": 10156,
+      "outputTokens": 226,
+      "cacheReadTokens": 0,
+      "estimatedCostUsd": 0.000664,
+      "pricingSource": "amazon-nova-lite",
+      "finalReplyPreview": "<thinking>There is a Rajdhani train from Jaipur to Mumbai Central tomorrow. I need to ask the User if they want to proceed with booking this train and if they have any specific sea"
+    }
+  ]
+}

@@ -126,7 +126,7 @@ export function SettingsPage() {
   const cursorSnippet = JSON.stringify(
     {
       mcpServers: {
-        'rail-genie': {
+        'rail-yatra': {
           url: mcpUrl,
           headers: {
             Authorization: `Bearer ${tokenPlaceholder}`,
@@ -140,7 +140,7 @@ export function SettingsPage() {
 
   const claudeSnippet = JSON.stringify(
     {
-      name: 'Rail Genie',
+      name: 'Rail Yatra',
       url: mcpUrl,
       transport: 'streamable-http',
       headers: {
@@ -344,7 +344,7 @@ export function SettingsPage() {
       >
         <div className="space-y-5">
           <p className="text-sm text-[#475467]">
-            Your Rail Genie account and any saved preferences will be permanently deleted.
+            Your Rail Yatra account and any saved preferences will be permanently deleted.
           </p>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setDeleteOpen(false)}>

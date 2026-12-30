@@ -133,7 +133,7 @@ export function LoginPage() {
 
         <div className="relative flex items-center gap-2.5">
           <BrandMark inverted className="h-7 w-7" />
-          <span className="font-display text-base font-semibold tracking-tight">Rail Genie</span>
+          <span className="font-display text-base font-semibold tracking-tight">Rail Yatra</span>
         </div>
 
         <div className="relative max-w-md space-y-3">
@@ -160,7 +160,7 @@ export function LoginPage() {
           <div className="flex items-center justify-between lg:hidden">
             <Link to="/" className="flex items-center gap-2">
               <BrandMark className="h-6 w-6" />
-              <span className="font-display text-sm font-semibold text-[#0B1220]">Rail Genie</span>
+              <span className="font-display text-sm font-semibold text-[#0B1220]">Rail Yatra</span>
             </Link>
             <Link to="/search" className="text-xs font-medium text-[#475467] hover:text-[#0B1220]">
               Back to search
@@ -212,7 +212,7 @@ export function LoginPage() {
                   </h2>
                   <p className="text-xs text-[#667085]">
                     {tab === 'login'
-                      ? 'Continue to Rail Genie with your account.'
+                      ? 'Continue to Rail Yatra with your account.'
                       : 'Verify your email with a one-time code to get started.'}
                   </p>
                 </div>

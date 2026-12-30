@@ -8,7 +8,7 @@ export function Footer() {
     <footer className="no-print mt-auto border-t border-[#E3E7ED] bg-white">
       <div className="mx-auto flex h-12 max-w-7xl items-center justify-between gap-4 px-4 text-xs text-[#667085] sm:px-6 lg:px-8">
         <div className="flex items-center gap-4">
-          <span className="font-medium text-[#0B1220]">Rail Genie</span>
+          <span className="font-medium text-[#0B1220]">Rail Yatra</span>
           <Link to="/search" className="hover:text-[#0B1220] transition-colors">
             Search
           </Link>

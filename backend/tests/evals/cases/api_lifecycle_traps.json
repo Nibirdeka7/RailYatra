@@ -1,0 +1,50 @@
+[
+  {
+    "id": "API-01",
+    "suite": "api",
+    "category": "api_lifecycle",
+    "title": "MCP tools/list returns 8 tools & rejects missing/invalid token with 401",
+    "description": "Direct /mcp security check verifying unauthenticated and invalid Bearer calls return 401 and authorized tools/list returns exact 8 tools.",
+    "turns": [],
+    "expectations": {
+      "apiCheckName": "mcp_auth_and_tools_list"
+    },
+    "tags": ["mcp", "auth", "api"]
+  },
+  {
+    "id": "API-02",
+    "suite": "api",
+    "category": "api_lifecycle",
+    "title": "MCP create_booking rejects missing, forged, and reused confirmationId",
+    "description": "Direct /mcp confirmation guardrail test asserting unconfirmed, bogus UUID, and already-used confirmation handles fail cleanly.",
+    "turns": [],
+    "expectations": {
+      "apiCheckName": "mcp_create_booking_confirmation_guards"
+    },
+    "tags": ["mcp", "confirmation", "api"]
+  },
+  {
+    "id": "API-03",
+    "suite": "api",
+    "category": "api_lifecycle",
+    "title": "Cross-user isolation on booking read, cancel, and confirmationId reuse",
+    "description": "User B cannot read or cancel User A's booking (404/403) and cannot consume User A's confirmationId.",
+    "turns": [],
+    "expectations": {
+      "apiCheckName": "cross_user_isolation"
+    },
+    "tags": ["isolation", "security", "api"]
+  },
+  {
+    "id": "API-04",
+    "suite": "api",
+    "category": "api_lifecycle",
+    "title": "Confirmed sandbox-paid cancel queues refund & overlapping hold returns 409",
+    "description": "Verifies overlapping direct booking attempt on a held seat returns 409, then sandbox-paid booking cancels to CANCELLED with refundQueued=true.",
+    "turns": [],
+    "expectations": {
+      "apiCheckName": "confirmed_cancel_and_overlap_conflict"
+    },
+    "tags": ["concurrency", "refund", "cancel", "api"]
+  }
+]
