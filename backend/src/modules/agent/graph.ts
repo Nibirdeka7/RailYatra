@@ -22,6 +22,7 @@ export interface BuildAgentGraphDeps {
   userContext: AgentUserContext;
   sandboxMode: boolean;
   signal?: AbortSignal;
+  correlationId?: string;
   maxToolSteps?: number;
   emit: (event: AgentSseEventType, data: unknown) => void;
 }
@@ -51,6 +52,7 @@ export function buildAgentGraph(deps: BuildAgentGraphDeps) {
       createMcpToolExecutorNode({
         getMcpSession: deps.getMcpSession,
         maxToolSteps,
+        ...(deps.correlationId ? { correlationId: deps.correlationId } : {}),
         emit: deps.emit,
       }),
     )

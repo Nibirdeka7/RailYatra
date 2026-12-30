@@ -96,7 +96,7 @@ function createBedrockChatModel(): ChatBedrockConverse {
   return new ChatBedrockConverse(input);
 }
 
-const BEDROCK_CALL_TIMEOUT_MS = 30_000;
+const BEDROCK_CALL_TIMEOUT_MS = 45_000;
 const BEDROCK_MAX_RETRIES = 2;
 const BEDROCK_RETRY_BASE_DELAY_MS = 800;
 

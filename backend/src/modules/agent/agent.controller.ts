@@ -51,6 +51,7 @@ export const streamChat = asyncHandler(async (req, res) => {
   }
 
   initSseResponse(res);
+  writeSseEvent(res, 'session', { conversationId });
 
   const abortController = new AbortController();
   const stopKeepAlive = startSseKeepAlive(res);

@@ -1,6 +1,7 @@
 import type { Response } from 'express';
 
 export type AgentSseEventType =
+  | 'session'
   | 'token'
   | 'tool_start'
   | 'tool_end'

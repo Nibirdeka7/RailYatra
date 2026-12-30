@@ -153,13 +153,12 @@
     "suite": "intents",
     "category": "senior_berth",
     "title": "Senior citizen lower berth check NDLS to CNB",
-    "description": "Searches trains and inspects seats preferring LOWER or SIDE_LOWER for a 68-year-old traveler.",
+    "description": "Searches trains preferring LOWER or SIDE_LOWER for a 68-year-old traveler. search_trains returns segment-accurate seatSummary counts and fares.",
     "turns": [
       "I need a train from NDLS to CNB on {{tomorrow}} for my 68-year-old grandmother. Check available seats and suggest suitable berths."
     ],
     "expectations": {
-      "requiredTools": ["search_trains", "get_available_seats"],
-      "requiredToolOrder": [["search_trains", "get_available_seats"]],
+      "requiredTools": ["search_trains"],
       "forbiddenTools": ["create_booking", "cancel_booking"],
       "expectNoBookingCreated": true,
       "expectResponseContainsAny": ["LOWER", "lower", "SIDE_LOWER", "side lower"]

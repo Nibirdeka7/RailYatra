@@ -61,6 +61,35 @@ export interface ToolExecutionTrace {
   errorCode?: string;
 }
 
+export interface SegmentBounds {
+  fromSeq: number;
+  toSeq: number;
+}
+
+export const MAX_CACHED_SEGMENTS = 20;
+
+function mergeSegmentBounds(
+  prev: Record<string, SegmentBounds>,
+  next: Record<string, SegmentBounds>,
+): Record<string, SegmentBounds> {
+  if (Object.keys(next).length === 0) {
+    return prev;
+  }
+  const merged: Record<string, SegmentBounds> = { ...prev, ...next };
+  const keys = Object.keys(merged);
+  if (keys.length <= MAX_CACHED_SEGMENTS) {
+    return merged;
+  }
+  const trimmed: Record<string, SegmentBounds> = {};
+  for (const key of keys.slice(-MAX_CACHED_SEGMENTS)) {
+    const val = merged[key];
+    if (val) {
+      trimmed[key] = val;
+    }
+  }
+  return trimmed;
+}
+
 export const AgentState = Annotation.Root({
   messages: Annotation<BaseMessage[]>({
     reducer: messagesStateReducer,
@@ -105,6 +134,10 @@ export const AgentState = Annotation.Root({
   lastToolResults: Annotation<ToolExecutionTrace[]>({
     reducer: (_prev, next) => next,
     default: () => [],
+  }),
+  lastSegmentByScheduleId: Annotation<Record<string, SegmentBounds>>({
+    reducer: mergeSegmentBounds,
+    default: () => ({}),
   }),
   turnInputTokens: Annotation<number>({
     reducer: (_prev, next) => next,

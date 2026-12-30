@@ -1,4 +1,5 @@
 import { ToolMessage } from '@langchain/core/messages';
+import { logger } from '../../../config/logger.js';
 import {
   buildLoopLimitFallbackMessage,
   hasReachedToolStepLimit,
@@ -9,7 +10,12 @@ import {
   extractErrorCodeFromMcpResult,
   formatToolResultForModel,
 } from '../mcp/toolAdapter.js';
-import type { AgentStateValues, ToolExecutionTrace } from '../state/agent.state.js';
+import type {
+  AgentStateValues,
+  AgentToolCall,
+  SegmentBounds,
+  ToolExecutionTrace,
+} from '../state/agent.state.js';
 import {
   mapBlockedToolEndEvent,
   mapExecutedToolEndEvent,
@@ -20,7 +26,53 @@ import type { AgentSseEventType } from '../streaming/sse.js';
 export interface McpToolExecutorNodeDeps {
   getMcpSession: () => AgentMcpSession;
   maxToolSteps: number;
+  correlationId?: string;
   emit: (event: AgentSseEventType, data: unknown) => void;
+}
+
+function hydrateSegmentArgsIfMissing(
+  call: AgentToolCall,
+  lastSegmentByScheduleId: Record<string, SegmentBounds>,
+  correlationId?: string,
+): AgentToolCall {
+  if (call.name !== 'get_available_seats') {
+    return call;
+  }
+
+  const scheduleId = call.args['scheduleId'];
+  if (typeof scheduleId !== 'string') {
+    return call;
+  }
+
+  const hasFrom = typeof call.args['fromSeq'] === 'number';
+  const hasTo = typeof call.args['toSeq'] === 'number';
+  if (hasFrom && hasTo) {
+    return call;
+  }
+
+  const cached = lastSegmentByScheduleId[scheduleId];
+  if (!cached) {
+    return call;
+  }
+
+  logger.debug(
+    {
+      scheduleId,
+      fromSeq: cached.fromSeq,
+      toSeq: cached.toSeq,
+      correlationId,
+    },
+    'hydrated missing segment bounds for get_available_seats from search_trains state',
+  );
+
+  return {
+    ...call,
+    args: {
+      ...call.args,
+      fromSeq: cached.fromSeq,
+      toSeq: cached.toSeq,
+    },
+  };
 }
 
 export function createMcpToolExecutorNode(deps: McpToolExecutorNodeDeps) {
@@ -59,9 +111,9 @@ export function createMcpToolExecutorNode(deps: McpToolExecutorNodeDeps) {
     }
 
     // Execute approved tool calls via MCP client wrapper
-    for (const call of state.approvedToolCalls) {
+    for (const rawCall of state.approvedToolCalls) {
       if (hasReachedToolStepLimit(state.toolSteps + stepsAdded, deps.maxToolSteps)) {
-        const capId = call.id ?? `cap_${state.toolSteps + stepsAdded}`;
+        const capId = rawCall.id ?? `cap_${state.toolSteps + stepsAdded}`;
         toolMessages.push(
           new ToolMessage({
             content: JSON.stringify(buildLoopLimitFallbackMessage(deps.maxToolSteps)),
@@ -70,6 +122,12 @@ export function createMcpToolExecutorNode(deps: McpToolExecutorNodeDeps) {
         );
         break;
       }
+
+      const call = hydrateSegmentArgsIfMissing(
+        rawCall,
+        state.lastSegmentByScheduleId,
+        deps.correlationId,
+      );
 
       const toolCallId = call.id ?? `call_${state.toolSteps + stepsAdded}`;
       const startEvt = mapToolStartEvent(call);

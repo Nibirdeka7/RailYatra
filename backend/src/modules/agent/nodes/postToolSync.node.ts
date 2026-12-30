@@ -2,6 +2,7 @@ import type {
   ActiveConfirmationRecord,
   AgentStateValues,
   PendingPaymentArtifact,
+  SegmentBounds,
 } from '../state/agent.state.js';
 import {
   mapBookingUpdatedEvent,
@@ -50,6 +51,7 @@ export function createPostToolSyncNode(deps: PostToolSyncNodeDeps) {
   return (state: AgentStateValues) => {
     let nextConfirmation: ActiveConfirmationRecord | null = state.activeConfirmation;
     let nextPendingPayment: PendingPaymentArtifact | null = state.pendingPayment;
+    const discoveredSegments: Record<string, SegmentBounds> = {};
 
     for (const trace of state.lastToolResults) {
       if (trace.blocked || trace.result.isError || !trace.result.structuredContent) {
@@ -57,6 +59,29 @@ export function createPostToolSyncNode(deps: PostToolSyncNodeDeps) {
       }
 
       const data = trace.result.structuredContent;
+
+      if (trace.call.name === 'search_trains' && Array.isArray(data['trains'])) {
+        for (const rawTrain of data['trains']) {
+          if (typeof rawTrain !== 'object' || rawTrain === null) {
+            continue;
+          }
+          const rec = rawTrain as Record<string, unknown>;
+          const scheduleId = rec['scheduleId'];
+          const fromSeq = rec['fromSeq'];
+          const toSeq = rec['toSeq'];
+          if (
+            typeof scheduleId === 'string' &&
+            scheduleId.length > 0 &&
+            typeof fromSeq === 'number' &&
+            typeof toSeq === 'number' &&
+            Number.isFinite(fromSeq) &&
+            Number.isFinite(toSeq) &&
+            fromSeq < toSeq
+          ) {
+            discoveredSegments[scheduleId] = { fromSeq, toSeq };
+          }
+        }
+      }
 
       if (trace.call.name === 'preview_booking') {
         const confirmationId = data['confirmationId'];
@@ -128,6 +153,9 @@ export function createPostToolSyncNode(deps: PostToolSyncNodeDeps) {
     return {
       activeConfirmation: nextConfirmation,
       pendingPayment: nextPendingPayment,
+      ...(Object.keys(discoveredSegments).length > 0
+        ? { lastSegmentByScheduleId: discoveredSegments }
+        : {}),
       pendingToolCalls: [],
       approvedToolCalls: [],
     };

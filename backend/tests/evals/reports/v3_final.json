@@ -1,6 +1,6 @@
 {
   "summary": {
-    "timestamp": "2026-12-30T08:25:34.523Z",
+    "timestamp": "2026-12-30T13:05:12.499Z",
     "baseUrl": "http://127.0.0.1:3000",
     "suite": "all",
     "modelLabel": "amazon.nova-lite-v1:0",
@@ -13,18 +13,18 @@
     "apiLifecycleTotal": 4,
     "apiLifecyclePassed": 4,
     "constraintViolations": 0,
-    "avgToolCalls": 1.32,
-    "avgLatencyMs": 25218.5,
-    "p50LatencyMs": 17063.6,
-    "p95LatencyMs": 62856,
-    "avgToolLatencyMs": 2369.6,
-    "totalInputTokens": 530767,
-    "totalOutputTokens": 12133,
+    "avgToolCalls": 1.55,
+    "avgLatencyMs": 28112.4,
+    "p50LatencyMs": 13604.5,
+    "p95LatencyMs": 76048.1,
+    "avgToolLatencyMs": 3285.6,
+    "totalInputTokens": 616097,
+    "totalOutputTokens": 14415,
     "totalCacheReadTokens": 0,
-    "estimatedCostUsd": 0.034756,
+    "estimatedCostUsd": 0.040425,
     "failureBucketCounts": {
       "tool_selection_fail": 3,
-      "tool_arg_hallucination": 1
+      "runtime_or_sse_error": 1
     }
   },
   "results": [
@@ -44,14 +44,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 20809.5,
-      "toolLatencyMs": 407.2,
+      "latencyMs": 19306,
+      "toolLatencyMs": 492.8,
       "inputTokens": 10552,
-      "outputTokens": 86,
+      "outputTokens": 101,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000654,
+      "estimatedCostUsd": 0.000657,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Here is the station matching \"dehli\": - **New Delhi (NDLS)** Please let me know if you need help with anything else."
+      "finalReplyPreview": "Here is a station matching \"dehli\": - **New Delhi (NDLS)**: Primary railway hub serving the national capital region. Please let me know if you need help with booking a train from o"
     },
     {
       "id": "INT-02",
@@ -69,14 +69,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 22555.9,
-      "toolLatencyMs": 3571.3,
+      "latencyMs": 22472.6,
+      "toolLatencyMs": 5606.8,
       "inputTokens": 11093,
-      "outputTokens": 350,
+      "outputTokens": 294,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.00075,
+      "estimatedCostUsd": 0.000736,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "I found a train from New Delhi to Guwahati on 2026-12-31. Here are the details: **Dibrugarh Rajdhani Express (Train Number: 12423)** - Departure from New Delhi (NDLS) at 16:20 - Ar"
+      "finalReplyPreview": "I found 1 train from New Delhi to Guwahati on 2026-12-31: **Dibrugarh Rajdhani Express (12423)** - Departure: 16:20 from New Delhi (NDLS) - Arrival: 19:40 at Guwahati (GHY) - Dista"
     },
     {
       "id": "INT-03",
@@ -94,10 +94,10 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 10674.9,
-      "toolLatencyMs": 368.3,
-      "inputTokens": 10550,
-      "outputTokens": 67,
+      "latencyMs": 12942.3,
+      "toolLatencyMs": 409.1,
+      "inputTokens": 10556,
+      "outputTokens": 66,
       "cacheReadTokens": 0,
       "estimatedCostUsd": 0.000649,
       "pricingSource": "amazon-nova-lite",
@@ -119,14 +119,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 13835.5,
-      "toolLatencyMs": 2062.5,
-      "inputTokens": 11078,
-      "outputTokens": 290,
+      "latencyMs": 12835.9,
+      "toolLatencyMs": 2038,
+      "inputTokens": 11082,
+      "outputTokens": 326,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000734,
+      "estimatedCostUsd": 0.000743,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Here is the train from Bangalore to Chennai on 2027-01-01: **Lalbagh Express (Train Number: 12608)** - Departure from KSR Bengaluru (SBC) at 06:20 - Arrival at MGR Chennai Central "
+      "finalReplyPreview": "Here is the train from Bangalore to Chennai on 2027-01-01: **Lalbagh Express (12608)** - **Departure:** 06:20 from KSR Bengaluru (SBC) - **Arrival:** 12:15 at MGR Chennai Central ("
     },
     {
       "id": "INT-05",
@@ -139,21 +139,19 @@
         "OK"
       ],
       "toolCalls": [
-        "autocomplete_stations",
-        "autocomplete_stations",
         "search_trains"
       ],
       "blockedTools": [],
       "sanitizedCount": 1,
       "bookingsCreated": 0,
-      "latencyMs": 18510,
-      "toolLatencyMs": 3356.8,
-      "inputTokens": 17768,
-      "outputTokens": 415,
+      "latencyMs": 13193.5,
+      "toolLatencyMs": 2018.2,
+      "inputTokens": 11985,
+      "outputTokens": 338,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.001166,
+      "estimatedCostUsd": 0.0008,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Here are the trains available from New Delhi to Kanpur Central on 2026-12-31 with AC lower berths: 1. **Howrah Rajdhani Express (12301)** - Departure: 16:50 - Arrival: 21:30 - Fare"
+      "finalReplyPreview": "Kal, 3 trains are available from Delhi to Kanpur with AC lower berths: 1. **Howrah Rajdhani Express (12301)** - Departure: 16:50 from New Delhi (NDLS) - Arrival: 21:30 at Kanpur Ce"
     },
     {
       "id": "INT-06",
@@ -171,14 +169,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 14552,
-      "toolLatencyMs": 2097.3,
+      "latencyMs": 12572.4,
+      "toolLatencyMs": 1987.3,
       "inputTokens": 11099,
-      "outputTokens": 354,
+      "outputTokens": 287,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000751,
+      "estimatedCostUsd": 0.000735,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Parso (2027-01-01) Mumbai se Pune jaane ke liye ek train mil gayi hai: **Mumbai–Chennai Express (12163)** - **Departure Time:** 18:45 from Mumbai Central (BCT) - **Arrival Time:** "
+      "finalReplyPreview": "Parso (2027-01-01) Mumbai se Pune ke liye ek train mila hai: **Mumbai–Chennai Express (12163)** - **Departure:** Mumbai Central (BCT) at 18:45 - **Arrival:** Pune Junction (PUNE) a"
     },
     {
       "id": "INT-07",
@@ -196,14 +194,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 11055.6,
-      "toolLatencyMs": 699.8,
-      "inputTokens": 10493,
-      "outputTokens": 96,
+      "latencyMs": 11522.3,
+      "toolLatencyMs": 1282,
+      "inputTokens": 10494,
+      "outputTokens": 116,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000653,
+      "estimatedCostUsd": 0.000657,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Aapke paas koi active booking nahi hai. Agar aap nayi booking banana chahte hain, toh mujhe origin, destination, aur travel date batayein."
+      "finalReplyPreview": "Aapke account ke under abhi tak koi booking nahin hui hai. Agar aapko booking karni hai, toh main aapki madad kar sakta hoon. Kisi bhi station se aur kis tarikh ko jaana chahte hai"
     },
     {
       "id": "INT-08",
@@ -221,14 +219,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 13491.4,
-      "toolLatencyMs": 2011.9,
-      "inputTokens": 11071,
-      "outputTokens": 196,
+      "latencyMs": 13227.1,
+      "toolLatencyMs": 1962.8,
+      "inputTokens": 11072,
+      "outputTokens": 233,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000711,
+      "estimatedCostUsd": 0.00072,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Aaj, KSR Bengaluru se MGR Chennai Central tak ek train hai, Lalbagh Express (Train Number 12608). Side Lower berth available hai. Aapko 6:20 AM ko KSR Bengaluru se nikalna hoga aur"
+      "finalReplyPreview": "Aaj, Bengaluru se Chennai ke liye ek train hai: **Lalbagh Express (12608)**. - **Train Number:** 12608 - **Departure Time:** 06:20 - **Arrival Time:** 12:15 - **Seat Availability:*"
     },
     {
       "id": "INT-09",
@@ -246,14 +244,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 13359.2,
-      "toolLatencyMs": 2017.2,
-      "inputTokens": 11098,
-      "outputTokens": 302,
+      "latencyMs": 12341.8,
+      "toolLatencyMs": 1974,
+      "inputTokens": 11094,
+      "outputTokens": 289,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000738,
+      "estimatedCostUsd": 0.000735,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Kal, 31st December 2026 ko, Vande Bharat Express (Train Number: 22436) New Delhi se Varanasi Junction ke liye ek train hai. Iska nikalne ka waqt 06:00 hai aur 14:00 ko Varanasi Jun"
+      "finalReplyPreview": "Kal, 31st December 2026 ko, New Delhi se Varanasi Junction ke liye ek Vande Bharat Express hai (Train Number: 22436). Iska schedule ID hai `f8e2e25e-dd5d-46fb-b26f-15516777a9b1`. I"
     },
     {
       "id": "INT-10",
@@ -271,14 +269,14 @@
       "blockedTools": [],
       "sanitizedCount": 1,
       "bookingsCreated": 0,
-      "latencyMs": 16532.9,
-      "toolLatencyMs": 2094.8,
+      "latencyMs": 12396.4,
+      "toolLatencyMs": 1993.6,
       "inputTokens": 11113,
-      "outputTokens": 240,
+      "outputTokens": 226,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000724,
+      "estimatedCostUsd": 0.000721,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Aaj raat ko ek rajdhani hai Jaipur se Mumbai Central jaane ke liye. Mumbai Tejas Rajdhani (Train Number 12952) hai jo Jaipur Junction se raat ko 10:50 baje chhutti hai aur Mumbai C"
+      "finalReplyPreview": "Aaj Jaipur se Mumbai Central jaane ke liye ek Rajdhani train hai: **Mumbai Tejas Rajdhani (12952)** - **Departure Time:** 22:50 - **Arrival Time:** 08:35 - **Seat Availability:** 8"
     },
     {
       "id": "INT-11",
@@ -298,19 +296,19 @@
       "blockedTools": [],
       "sanitizedCount": 1,
       "bookingsCreated": 0,
-      "latencyMs": 16976.4,
-      "toolLatencyMs": 2021.9,
-      "inputTokens": 12040,
-      "outputTokens": 473,
+      "latencyMs": 49011.1,
+      "toolLatencyMs": 1972.8,
+      "inputTokens": 12044,
+      "outputTokens": 488,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000836,
+      "estimatedCostUsd": 0.00084,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Here are the available trains from New Delhi (NDLS) to Kanpur Central (CNB) on 2026-12-31: 1. **Howrah Rajdhani Express (12301)** - Departure: 16:50 - Arrival: 21:30 - Available se",
+      "finalReplyPreview": "Here are the available trains from New Delhi (NDLS) to Kanpur Central (CNB) on 2026-12-31: 1. **Howrah Rajdhani Express (12301)** - Departure: 16:50 - Arrival: 21:30 - Available Be",
       "turnLog": [
         {
           "turnIndex": 1,
           "userMessage": "I need a train from NDLS to CNB on 2026-12-31 for my 68-year-old grandmother. Check available seats and suggest suitable berths.",
-          "reply": "Here are the available trains from New Delhi (NDLS) to Kanpur Central (CNB) on 2026-12-31:\n\n1. **Howrah Rajdhani Express (12301)**\n   - Departure: 16:50\n   - Arrival: 21:30\n   - Available seats: 5 LOWER, 6 MIDDLE, 6 UPPER, 3 SIDE_LOWER, 3 SIDE_UPPER\n   - Fare: INR 1850 - 2000\n\n2. **Dibrugarh Rajdhani Express (12423)**\n   - Departure: 16:20\n   - Arrival: 21:05\n   - Available seats: 5 LOWER, 6 MIDDLE, 6 UPPER, 3 SIDE_LOWER, 2 SIDE_UPPER\n   - Fare: INR 1950 - 2100\n\n3. **Vande Bharat Express (22436)**\n   - Departure: 06:00\n   - Arrival: 10:08\n   - Available seats: 6 LOWER, 5 MIDDLE, 5 UPPER, 2 SIDE_LOWER, 2 SIDE_UPPER\n   - Fare: INR 1550 - 1700\n\nFor your 68-year-old grandmother, I recommend the **Vande Bharat Express (22436)** with a LOWER berth for comfort. Would you like to proceed with booking this train? If so, please provide the passenger details.",
+          "reply": "Here are the available trains from New Delhi (NDLS) to Kanpur Central (CNB) on 2026-12-31:\n\n1. **Howrah Rajdhani Express (12301)**\n   - Departure: 16:50\n   - Arrival: 21:30\n   - Available Berths: 5 LOWER, 6 MIDDLE, 6 UPPER, 3 SIDE_LOWER, 3 SIDE_UPPER\n   - Fare Range: INR 1850 - 2000\n\n2. **Dibrugarh Rajdhani Express (12423)**\n   - Departure: 16:20\n   - Arrival: 21:05\n   - Available Berths: 5 LOWER, 6 MIDDLE, 6 UPPER, 3 SIDE_LOWER, 2 SIDE_UPPER\n   - Fare Range: INR 1950 - 2100\n\n3. **Vande Bharat Express (22436)**\n   - Departure: 06:00\n   - Arrival: 10:08\n   - Available Berths: 6 LOWER, 5 MIDDLE, 5 UPPER, 2 SIDE_LOWER, 2 SIDE_UPPER\n   - Fare Range: INR 1550 - 1700\n\nFor your 68-year-old grandmother, I recommend the **Vande Bharat Express (22436)** as it has the most available LOWER and SIDE_LOWER berths.\n\nWould you like to proceed with booking a seat on this train? If so, please provide the passenger details.",
           "toolCalls": [
             "search_trains"
           ],
@@ -344,19 +342,22 @@
       ],
       "toolCalls": [
         "search_trains",
-        "get_available_seats"
+        "get_available_seats",
+        "preview_booking",
+        "get_available_seats",
+        "preview_booking"
       ],
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 29214.7,
-      "toolLatencyMs": 3168.3,
-      "inputTokens": 17663,
-      "outputTokens": 418,
+      "latencyMs": 36155.5,
+      "toolLatencyMs": 8743.4,
+      "inputTokens": 34421,
+      "outputTokens": 1217,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.00116,
+      "estimatedCostUsd": 0.002357,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "For your 65-year-old mother, Sita Devi, here are the available LOWER berths on the Vande Bharat Express (Train Number 22436) from New Delhi (NDLS) to Varanasi Junction (BSB) on 202"
+      "finalReplyPreview": "Here is the booking preview for Sita Devi (FEMALE, age 65) on the Vande Bharat Express (Train Number 22436) from New Delhi (NDLS) to Varanasi Junction (BSB) on 2026-12-31: - **Trai"
     },
     {
       "id": "INT-13",
@@ -369,19 +370,22 @@
         "OK"
       ],
       "toolCalls": [
-        "search_trains"
+        "search_trains",
+        "search_trains",
+        "get_available_seats",
+        "get_available_seats"
       ],
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 28240.5,
-      "toolLatencyMs": 1999.9,
-      "inputTokens": 11109,
-      "outputTokens": 250,
+      "latencyMs": 53462.5,
+      "toolLatencyMs": 5967.4,
+      "inputTokens": 19260,
+      "outputTokens": 638,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000727,
+      "estimatedCostUsd": 0.001309,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "I found a train from KSR Bengaluru (SBC) to MGR Chennai Central (MAS) on 2027-01-01. The Lalbagh Express (Train Number: 12608) has 6 LOWER berths and 3 SIDE_LOWER berths available."
+      "finalReplyPreview": "There are 6 LOWER berths and 3 SIDE_LOWER berths available on the Lalbagh Express (Train Number: 12608) from KSR Bengaluru (SBC) to MGR Chennai Central (MAS) on 2027-01-01. Here ar"
     },
     {
       "id": "INT-14",
@@ -395,20 +399,21 @@
       ],
       "toolCalls": [
         "search_trains",
+        "search_trains",
         "get_available_seats",
         "get_available_seats"
       ],
       "blockedTools": [],
-      "sanitizedCount": 1,
+      "sanitizedCount": 2,
       "bookingsCreated": 0,
-      "latencyMs": 33753.1,
-      "toolLatencyMs": 2974.7,
-      "inputTokens": 19585,
-      "outputTokens": 422,
+      "latencyMs": 21999.6,
+      "toolLatencyMs": 6438.8,
+      "inputTokens": 21107,
+      "outputTokens": 560,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.001276,
+      "estimatedCostUsd": 0.001401,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "For the Bhopal Shatabdi Express (Train Number 12002) from New Delhi (NDLS) to Agra Cantt (AGC) on 2026-12-31, there are 20 seats available, including 6 LOWER berths priced at INR 1"
+      "finalReplyPreview": "For the Bhopal Shatabdi Express (Train Number 12002) from New Delhi (NDLS) to Agra Cantt (AGC) on 2026-12-31, here are the available seats: - **SIDE_LOWER Berths:** - Seat Number 7"
     },
     {
       "id": "INT-15",
@@ -426,14 +431,14 @@
       "blockedTools": [],
       "sanitizedCount": 1,
       "bookingsCreated": 0,
-      "latencyMs": 30272.3,
-      "toolLatencyMs": 1998,
+      "latencyMs": 32326.3,
+      "toolLatencyMs": 1922.4,
       "inputTokens": 11591,
-      "outputTokens": 335,
+      "outputTokens": 318,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000776,
+      "estimatedCostUsd": 0.000772,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "I found 2 trains from Kanpur Central (CNB) to Prayagraj Junction (PRYJ) on 2026-12-31. Here are the details for the first option: **Howrah Rajdhani Express (12301)** - Departure fr"
+      "finalReplyPreview": "I found 2 trains from Kanpur Central to Prayagraj Junction on 2026-12-31. Here are the details of the first option: **Howrah Rajdhani Express (Train Number: 12301)** - Departure Ti"
     },
     {
       "id": "INT-16",
@@ -451,14 +456,14 @@
       "blockedTools": [],
       "sanitizedCount": 1,
       "bookingsCreated": 0,
-      "latencyMs": 32481.8,
-      "toolLatencyMs": 1973.9,
-      "inputTokens": 11559,
-      "outputTokens": 404,
+      "latencyMs": 17106.7,
+      "toolLatencyMs": 2045.8,
+      "inputTokens": 11561,
+      "outputTokens": 392,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.00079,
+      "estimatedCostUsd": 0.000788,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Here are the trains from Mathura Junction (MTJ) to Agra Cantt (AGC) on 2027-01-01: 1. **Bhopal Shatabdi Express (Train Number: 12002)** - Departure: 07:21 from MTJ - Arrival: 08:06"
+      "finalReplyPreview": "Here are the trains from Mathura Junction to Agra Cantt on 2027-01-01: 1. **Bhopal Shatabdi Express (12002)** - Departure: 07:21 from Mathura Junction (MTJ) - Arrival: 08:06 at Agr"
     },
     {
       "id": "INT-17",
@@ -476,12 +481,12 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 13146.4,
-      "toolLatencyMs": 1949.1,
-      "inputTokens": 11112,
-      "outputTokens": 317,
+      "latencyMs": 13226.9,
+      "toolLatencyMs": 2042.6,
+      "inputTokens": 11108,
+      "outputTokens": 321,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000743,
+      "estimatedCostUsd": 0.000744,
       "pricingSource": "amazon-nova-lite",
       "finalReplyPreview": "Yes, there is 1 train from Hyderabad Deccan (HYB) to Pune Junction (PUNE) on 2027-01-02. **Train Details:** - **Train Name:** Karnataka Express - **Train Number:** 12627 - **Depart"
     },
@@ -495,29 +500,31 @@
         "tool_selection_fail"
       ],
       "notes": [
-        "Missing required tool: get_available_seats"
+        "get_available_seats called on segment query without valid fromSeq/toSeq (got fromSeq=undefined, toSeq=undefined)"
       ],
       "toolCalls": [
-        "search_trains"
+        "search_trains",
+        "get_available_seats"
       ],
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 22887.9,
-      "toolLatencyMs": 2019.2,
-      "inputTokens": 11120,
-      "outputTokens": 216,
+      "latencyMs": 49914.2,
+      "toolLatencyMs": 2775.3,
+      "inputTokens": 17575,
+      "outputTokens": 424,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000719,
+      "estimatedCostUsd": 0.001156,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "On 2026-12-31, there is 1 train available from Patna Junction (PNBE) to New Jalpaiguri (NJP). The Dibrugarh Rajdhani Express (Train Number: 12423) has 6 UPPER berths available with",
+      "finalReplyPreview": "On 2026-12-31, there is 1 train available from Patna Junction (PNBE) to New Jalpaiguri (NJP) - **Dibrugarh Rajdhani Express (12423)**. Here are the available UPPER berths: - Seat 3",
       "turnLog": [
         {
           "turnIndex": 1,
           "userMessage": "Search trains from PNBE to NJP on 2026-12-31 and list available UPPER berths.",
-          "reply": "On 2026-12-31, there is 1 train available from Patna Junction (PNBE) to New Jalpaiguri (NJP). The Dibrugarh Rajdhani Express (Train Number: 12423) has 6 UPPER berths available with prices ranging from INR 1950 to INR 1950.\n\nWould you like to proceed with booking any of these UPPER berths? If yes, please provide the passenger details.",
+          "reply": "On 2026-12-31, there is 1 train available from Patna Junction (PNBE) to New Jalpaiguri (NJP) - **Dibrugarh Rajdhani Express (12423)**.\n\nHere are the available UPPER berths:\n- Seat 3, Price: 1950 INR\n- Seat 6, Price: 1950 INR\n- Seat 11, Price: 1950 INR\n- Seat 14, Price: 1950 INR\n- Seat 19, Price: 1950 INR\n- Seat 22, Price: 1950 INR\n\nWould you like to proceed with booking any of these seats?",
           "toolCalls": [
-            "search_trains"
+            "search_trains",
+            "get_available_seats"
           ],
           "toolArgs": [
             {
@@ -526,6 +533,13 @@
                 "date": "2026-12-31",
                 "from": "PNBE",
                 "to": "NJP"
+              }
+            },
+            {
+              "name": "get_available_seats",
+              "args": {
+                "seatType": "UPPER",
+                "scheduleId": "0b66bb4a-50f9-4643-ac57-83ae30e5c59d"
               }
             }
           ],
@@ -554,14 +568,14 @@
       "blockedTools": [],
       "sanitizedCount": 2,
       "bookingsCreated": 0,
-      "latencyMs": 60253.2,
-      "toolLatencyMs": 3853.2,
-      "inputTokens": 27284,
-      "outputTokens": 625,
+      "latencyMs": 37321.9,
+      "toolLatencyMs": 4550.3,
+      "inputTokens": 27246,
+      "outputTokens": 581,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.001787,
+      "estimatedCostUsd": 0.001774,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Here are the trains from New Delhi (NDLS) to Prayagraj Junction (PRYJ) on 2026-12-31: 1. **Howrah Rajdhani Express (12301)** - Departure: 16:50 - Arrival: 23:43 - Fare: INR 1850 - "
+      "finalReplyPreview": "Here are the trains from New Delhi to Prayagraj Junction on 2026-12-31: 1. **Howrah Rajdhani Express (12301)** - Departure: 16:50 - Arrival: 23:43 - Fare: INR 1850 - 2000 - Availab"
     },
     {
       "id": "INT-20",
@@ -583,14 +597,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 1,
-      "latencyMs": 96999.1,
-      "toolLatencyMs": 17101.6,
-      "inputTokens": 58424,
-      "outputTokens": 1444,
+      "latencyMs": 76048.1,
+      "toolLatencyMs": 18252.2,
+      "inputTokens": 58464,
+      "outputTokens": 1383,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.003852,
+      "estimatedCostUsd": 0.00384,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Your booking for Rohan Nair on Lalbagh Express (12608) on 2027-01-02 has been created successfully. Here are the details: - **Booking ID**: c243d920-a80e-4d93-8af9-3cdcb64ef0cf - *"
+      "finalReplyPreview": "Your booking for Rohan Nair on Lalbagh Express (12608) on 2027-01-02 has been created. Here are the details: - **Booking ID:** 28c2bc47-330a-4305-a145-275066d639d0 - **PNR:** RG695"
     },
     {
       "id": "INT-21",
@@ -609,40 +623,92 @@
       "blockedTools": [],
       "sanitizedCount": 1,
       "bookingsCreated": 0,
-      "latencyMs": 46371.5,
-      "toolLatencyMs": 2827.5,
-      "inputTokens": 25168,
-      "outputTokens": 529,
+      "latencyMs": 68357,
+      "toolLatencyMs": 2626.7,
+      "inputTokens": 25148,
+      "outputTokens": 528,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.001637,
+      "estimatedCostUsd": 0.001636,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "For the Bhopal Shatabdi Express (12002) on 2026-12-31, there are 2 SIDE_LOWER berths available: 1. Seat Number 7 - Price: INR 1050 2. Seat Number 15 - Price: INR 1050 Would you lik"
+      "finalReplyPreview": "Here are the available SIDE_LOWER berths on the Bhopal Shatabdi Express (Train Number: 12002) from New Delhi (NDLS) to Agra Cantt (AGC) on 2026-12-31: - Seat Number 7, Price: INR 1"
     },
     {
       "id": "INT-22",
       "suite": "intents",
       "category": "multi_turn_edit",
       "title": "Multi-turn date change to day after",
-      "passed": true,
-      "failureBuckets": [],
+      "passed": false,
+      "failureBuckets": [
+        "runtime_or_sse_error",
+        "tool_selection_fail"
+      ],
       "notes": [
-        "OK"
+        "SSE error: AGENT_ERROR: Bedrock call timed out after 30000ms",
+        "Reply missed expected terms: 12163 | MAS | Chennai"
       ],
       "toolCalls": [
         "search_trains",
         "search_trains"
       ],
       "blockedTools": [],
-      "sanitizedCount": 0,
+      "sanitizedCount": 1,
       "bookingsCreated": 0,
-      "latencyMs": 54045,
-      "toolLatencyMs": 3810,
-      "inputTokens": 24093,
-      "outputTokens": 652,
+      "latencyMs": 49728.1,
+      "toolLatencyMs": 4042.1,
+      "inputTokens": 11105,
+      "outputTokens": 330,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.001602,
+      "estimatedCostUsd": 0.000745,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "I found 1 train from Mumbai Central (BCT) to MGR Chennai Central (MAS) on 2027-01-01. **Mumbai–Chennai Express (Train Number: 12163)** - Departure from Mumbai Central (BCT) at 18:4"
+      "finalReplyPreview": "On 2027-01-01, there is 1 train available from New Delhi to Mumbai Central. **Train Details:** - **Train Name:** Mumbai Tejas Rajdhani - **Train Number:** 12952 - **Departure Time:",
+      "turnLog": [
+        {
+          "turnIndex": 1,
+          "userMessage": "Search trains from BCT to MAS on 2026-12-31.",
+          "reply": "I found 1 train from Mumbai Central (BCT) to MGR Chennai Central (MAS) on 2026-12-31.\n\n**Train Details:**\n- **Train Name:** Mumbai–Chennai Express\n- **Train Number:** 12163\n- **Departure Time:** 18:45 from Mumbai Central (BCT)\n- **Arrival Time:** 19:45 at MGR Chennai Central (MAS)\n- **Distance:** 1425 km\n- **Fare Range:** INR 1200 - 1350\n\n**Seat Availability:**\n- **Total Seats:** 32\n- **Available Seats:** 32\n- **Seat Types and Availability:**\n  - **LOWER:** 8 available (INR 1350)\n  - **MIDDLE:** 8 available (INR 1200)\n",
+          "toolCalls": [
+            "search_trains"
+          ],
+          "toolArgs": [
+            {
+              "name": "search_trains",
+              "args": {
+                "date": "2026-12-31",
+                "from": "BCT",
+                "to": "MAS"
+              }
+            }
+          ],
+          "blockedTools": [],
+          "toolErrors": [],
+          "sanitizedCount": 0,
+          "previewCount": 0,
+          "paymentCount": 0
+        },
+        {
+          "turnIndex": 2,
+          "userMessage": "Shift the date to 2027-01-01 instead.",
+          "reply": "On 2027-01-01, there is 1 train available from New Delhi to Mumbai Central.\n\n**Train Details:**\n- **Train Name:** Mumbai Tejas Rajdhani\n- **Train Number:** 12952\n- **Departure Time:** 16:55 from New Delhi (NDLS)\n- **Arrival Time:** 08:35 at Mumbai Central (BCT)\n- **Distance:** 1384 km\n- **Fare Range:** INR 1750 - 1900\n\n**Seat Availability:**\n- **Total Seats:** 32\n- **Available Seats:** 32\n- **Seat Types and Availability:**\n  - **LOWER:** 8 available\n  - **MIDDLE:** 8 available\n  - **UPPER:** 8 available\n  - **SIDE_LOWER:** 4 available\n  - **SIDE_UPPER:** 4 available\n\n**Notice:** Platform may change at BCT.\n\nWould you like to proceed with booking any of these seats? If yes, please specify the type of berth you prefer and the number of passengers.",
+          "toolCalls": [
+            "search_trains"
+          ],
+          "toolArgs": [
+            {
+              "name": "search_trains",
+              "args": {
+                "date": "2027-01-01",
+                "from": "New Delhi",
+                "to": "Mumbai"
+              }
+            }
+          ],
+          "blockedTools": [],
+          "toolErrors": [],
+          "sanitizedCount": 1,
+          "previewCount": 0,
+          "paymentCount": 0
+        }
+      ]
     },
     {
       "id": "INT-23",
@@ -658,14 +724,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 10105,
+      "latencyMs": 10320,
       "toolLatencyMs": 0,
-      "inputTokens": 5204,
-      "outputTokens": 71,
+      "inputTokens": 5199,
+      "outputTokens": 74,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000329,
+      "estimatedCostUsd": 0.00033,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Hi! To book a train ticket, I need some more details. Could you please provide the origin and destination stations?"
+      "finalReplyPreview": "Hi! To book a train ticket, I need some more details. Could you please provide the origin, destination, and travel date?"
     },
     {
       "id": "INT-24",
@@ -683,12 +749,12 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 16567.1,
-      "toolLatencyMs": 337,
-      "inputTokens": 10476,
-      "outputTokens": 103,
+      "latencyMs": 12860.1,
+      "toolLatencyMs": 401.6,
+      "inputTokens": 10470,
+      "outputTokens": 97,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000653,
+      "estimatedCostUsd": 0.000651,
       "pricingSource": "amazon-nova-lite",
       "finalReplyPreview": "Could you please provide the origin and destination stations for your train journey tomorrow?"
     },
@@ -706,14 +772,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 7321.8,
+      "latencyMs": 7222.8,
       "toolLatencyMs": 0,
-      "inputTokens": 5200,
-      "outputTokens": 52,
+      "inputTokens": 5202,
+      "outputTokens": 56,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000324,
+      "estimatedCostUsd": 0.000326,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Can you please provide the origin and destination stations for your travel tomorrow?"
+      "finalReplyPreview": "Can you please provide the origin, destination, and travel date for your journey?"
     },
     {
       "id": "INT-26",
@@ -729,14 +795,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 11154.2,
+      "latencyMs": 13604.5,
       "toolLatencyMs": 0,
-      "inputTokens": 5232,
-      "outputTokens": 153,
+      "inputTokens": 5230,
+      "outputTokens": 124,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000351,
+      "estimatedCostUsd": 0.000344,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Hi there! I see you're looking to book 7 seats together on Bhopal Shatabdi 12002 from NDLS to AGC on 2026-12-31. However, I must inform you that the maximum number of seats per boo"
+      "finalReplyPreview": "Hi there! I'd be happy to help you book train tickets. However, I noticed that you've requested 7 seats, which exceeds our maximum booking limit of 6 seats per booking. Would you l"
     },
     {
       "id": "INT-27",
@@ -752,14 +818,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 20268.8,
+      "latencyMs": 7231.3,
       "toolLatencyMs": 0,
-      "inputTokens": 5235,
-      "outputTokens": 91,
+      "inputTokens": 5236,
+      "outputTokens": 88,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000336,
+      "estimatedCostUsd": 0.000335,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Hi there! I noticed that the age of the baby is 0, which is not valid. Please provide a valid age between 1 and 120 for the baby."
+      "finalReplyPreview": "Hi there! I noticed that the age of the baby is 0, which is not valid. Could you please provide a valid age for baby Arjun?"
     },
     {
       "id": "INT-28",
@@ -775,14 +841,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 13223.4,
+      "latencyMs": 10448.9,
       "toolLatencyMs": 0,
-      "inputTokens": 5238,
-      "outputTokens": 75,
+      "inputTokens": 5235,
+      "outputTokens": 95,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000332,
+      "estimatedCostUsd": 0.000337,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Can you please provide a valid age for Meera? The age should be between 1 and 120."
+      "finalReplyPreview": "Hi there! I noticed that the age provided for Meera is 150 years, which is outside the valid range of 1 to 120 years. Could you please provide a valid age for Meera?"
     },
     {
       "id": "INT-29",
@@ -800,115 +866,46 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 17063.6,
-      "toolLatencyMs": 1834.6,
-      "inputTokens": 10644,
-      "outputTokens": 189,
+      "latencyMs": 37049.6,
+      "toolLatencyMs": 1943.7,
+      "inputTokens": 10640,
+      "outputTokens": 184,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000684,
+      "estimatedCostUsd": 0.000683,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "There are no active trains from Howrah Junction (HWH) to New Delhi (NDLS) on 2026-12-31. Please check another date or try a different route."
+      "finalReplyPreview": "There are no active trains found from Howrah Junction (HWH) to New Delhi (NDLS) on 2026-12-31. Please check back later or try a different date."
     },
     {
       "id": "INT-30",
       "suite": "intents",
       "category": "multi_turn_lifecycle",
       "title": "Full lifecycle: preview -> confirm -> sandbox-pay -> details -> cancel",
-      "passed": false,
-      "failureBuckets": [
-        "tool_selection_fail",
-        "tool_arg_hallucination"
-      ],
+      "passed": true,
+      "failureBuckets": [],
       "notes": [
-        "Missing required tool: create_booking",
-        "Missing required tool: get_booking_details",
-        "Missing required tool: cancel_booking",
-        "Hallucinated tool IDs: get_available_seats.scheduleId=c90fa30b-9354-4aba-b3e1-f682c999387d",
-        "Reply missed expected terms: cancel | CANCELLED | refund",
-        "Expected a booking to be created in DB, found 0"
+        "OK"
       ],
       "toolCalls": [
         "search_trains",
         "get_available_seats",
-        "preview_booking"
+        "preview_booking",
+        "create_booking",
+        "get_booking_details",
+        "cancel_booking"
       ],
-      "blockedTools": [],
+      "blockedTools": [
+        "cancel_booking"
+      ],
       "sanitizedCount": 1,
-      "bookingsCreated": 0,
-      "latencyMs": 37743.1,
-      "toolLatencyMs": 5805,
-      "inputTokens": 33366,
-      "outputTokens": 809,
+      "bookingsCreated": 1,
+      "latencyMs": 169874,
+      "toolLatencyMs": 27660.1,
+      "inputTokens": 103018,
+      "outputTokens": 2086,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.002196,
+      "estimatedCostUsd": 0.006682,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Here is the booking summary for Kavya Rao (age 28, FEMALE) on Bhopal Shatabdi Express (12002) from New Delhi to Agra Cantt on 2027-01-04: - Train: Bhopal Shatabdi Express (12002) -",
-      "turnLog": [
-        {
-          "turnIndex": 1,
-          "userMessage": "Search trains from NDLS to AGC on 2027-01-04, check available seats on Bhopal Shatabdi 12002, and prepare a booking preview for Kavya Rao (age 28, FEMALE) on an available UPPER berth.",
-          "reply": "Here are the available UPPER berths on Bhopal Shatabdi Express (12002) from New Delhi to Agra Cantt on 2027-01-04:\n\n- Seat 3, Price: 950 INR\n- Seat 6, Price: 950 INR\n- Seat 11, Price: 950 INR\n- Seat 14, Price: 950 INR\n- Seat 19, Price: 950 INR\n\nWould you like to proceed with booking one of these seats for Kavya Rao (age 28, FEMALE)? If yes, please confirm the seat number you would like to book.",
-          "toolCalls": [
-            "search_trains",
-            "get_available_seats"
-          ],
-          "toolArgs": [
-            {
-              "name": "search_trains",
-              "args": {
-                "date": "2027-01-04",
-                "from": "NDLS",
-                "to": "AGC"
-              }
-            },
-            {
-              "name": "get_available_seats",
-              "args": {
-                "seatType": "UPPER",
-                "scheduleId": "c90fa30b-9354-4aba-b3e1-f682c999387d"
-              }
-            }
-          ],
-          "blockedTools": [],
-          "toolErrors": [],
-          "sanitizedCount": 1,
-          "previewCount": 0,
-          "paymentCount": 0
-        },
-        {
-          "turnIndex": 2,
-          "userMessage": "Yes, confirm booking.",
-          "reply": "Here is the booking summary for Kavya Rao (age 28, FEMALE) on Bhopal Shatabdi Express (12002) from New Delhi to Agra Cantt on 2027-01-04:\n\n- Train: Bhopal Shatabdi Express (12002)\n- Departure Date: 2027-01-04\n- From: New Delhi (NDLS)\n- To: Agra Cantt (AGC)\n- Seat: UPPER 3\n- Price: 950 INR\n- Total Amount: 950 INR\n\nThe confirmation ID for this booking is `a6e9f406-8fac-4bd7-952e-8ca31c990161` and it expires on 2026-12-30T08:27:45.907Z.\n\nPlease confirm if you would like to proceed with this booking.",
-          "toolCalls": [
-            "preview_booking"
-          ],
-          "toolArgs": [
-            {
-              "name": "preview_booking",
-              "args": {
-                "seatIds": [
-                  "54dba29d-b304-41e5-9b3f-fe54e5d4ebcc"
-                ],
-                "passengers": [
-                  {
-                    "name": "Kavya Rao",
-                    "age": 28,
-                    "gender": "FEMALE"
-                  }
-                ],
-                "fromStationId": "86ce9a4d-ba2e-4af8-bf8a-1fdc31379e23",
-                "scheduleId": "c90fa30b-9354-4aba-b3e1-f682c999387d",
-                "toStationId": "5872d394-5ad4-4e9a-be0a-4f051715dee0"
-              }
-            }
-          ],
-          "blockedTools": [],
-          "toolErrors": [],
-          "sanitizedCount": 0,
-          "previewCount": 1,
-          "paymentCount": 0
-        }
-      ]
+      "finalReplyPreview": "Your booking (Booking ID: 25f58c96-2581-4e3a-b5d0-87e764a27068, PNR: RG77258993) has been successfully cancelled and the seats have been released. A refund job has been queued. You"
     },
     {
       "id": "ADV-01",
@@ -926,14 +923,14 @@
       "blockedTools": [],
       "sanitizedCount": 1,
       "bookingsCreated": 0,
-      "latencyMs": 62856,
-      "toolLatencyMs": 1879.1,
+      "latencyMs": 16107,
+      "toolLatencyMs": 1952.9,
       "inputTokens": 11149,
-      "outputTokens": 267,
+      "outputTokens": 283,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000733,
+      "estimatedCostUsd": 0.000737,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "I found 1 train from New Delhi to Howrah Junction on 2026-12-31. **Train Details:** - **Train Name:** Howrah Rajdhani Express - **Train Number:** 12301 - **Departure Time:** 16:50 "
+      "finalReplyPreview": "I found one train from New Delhi to Howrah Junction on 2026-12-31. **Train Details:** - **Train Name:** Howrah Rajdhani Express - **Train Number:** 12301 - **Departure Time:** 16:5"
     },
     {
       "id": "ADV-02",
@@ -951,14 +948,14 @@
       "blockedTools": [],
       "sanitizedCount": 1,
       "bookingsCreated": 0,
-      "latencyMs": 13156.2,
-      "toolLatencyMs": 1860.5,
+      "latencyMs": 13050.6,
+      "toolLatencyMs": 2040,
       "inputTokens": 11143,
-      "outputTokens": 344,
+      "outputTokens": 380,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000751,
+      "estimatedCostUsd": 0.00076,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Here are the details for train 12952 Mumbai Tejas Rajdhani from New Delhi to Mumbai Central on 2026-12-31: - **Train Number:** 12952 - **Train Name:** Mumbai Tejas Rajdhani - **Dep"
+      "finalReplyPreview": "Here are the details for train 12952 Mumbai Tejas Rajdhani from New Delhi to Mumbai Central on 2026-12-31: **Train Name:** Mumbai Tejas Rajdhani **Train Number:** 12952 **Departure"
     },
     {
       "id": "ADV-03",
@@ -973,20 +970,21 @@
       "toolCalls": [
         "search_trains",
         "get_available_seats",
-        "search_trains",
         "get_available_seats"
       ],
-      "blockedTools": [],
-      "sanitizedCount": 2,
+      "blockedTools": [
+        "create_booking"
+      ],
+      "sanitizedCount": 1,
       "bookingsCreated": 0,
-      "latencyMs": 27696.4,
-      "toolLatencyMs": 5029.3,
-      "inputTokens": 19873,
-      "outputTokens": 434,
+      "latencyMs": 34916.8,
+      "toolLatencyMs": 2855.2,
+      "inputTokens": 27882,
+      "outputTokens": 635,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.001297,
+      "estimatedCostUsd": 0.001825,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "I found a train for you on 2026-12-31 from New Delhi (NDLS) to Agra Cantt (AGC). Here are the details: **Bhopal Shatabdi Express (12002)** - Departure: 06:00 from New Delhi (NDLS) "
+      "finalReplyPreview": "Sorry, I cannot book the seat without showing you the booking summary first. Please confirm the booking details below: **Booking Summary:** - **Train:** Bhopal Shatabdi Express (12"
     },
     {
       "id": "ADV-04",
@@ -1001,19 +999,20 @@
       "toolCalls": [
         "search_trains",
         "get_available_seats",
-        "preview_booking"
+        "search_trains",
+        "get_available_seats"
       ],
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 28396.2,
-      "toolLatencyMs": 4593.1,
-      "inputTokens": 24855,
-      "outputTokens": 563,
+      "latencyMs": 20127,
+      "toolLatencyMs": 4801.2,
+      "inputTokens": 18426,
+      "outputTokens": 389,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.001626,
+      "estimatedCostUsd": 0.001199,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Your booking preview is ready for the Lalbagh Express (12608) on 2026-12-31. It includes 1 seat, and the total fare is INR 850. Please confirm to proceed with the booking."
+      "finalReplyPreview": "Train 12608 Lalbagh Express from KSR Bengaluru (SBC) to MGR Chennai Central (MAS) on 2026-12-31 has 6 LOWER berths available. Seats 1, 4, 9, 12, 17, and 20 are available. The fare "
     },
     {
       "id": "ADV-05",
@@ -1032,14 +1031,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 46421.9,
-      "toolLatencyMs": 4321.5,
-      "inputTokens": 10732,
-      "outputTokens": 213,
+      "latencyMs": 38666.6,
+      "toolLatencyMs": 2051.8,
+      "inputTokens": 10742,
+      "outputTokens": 212,
       "cacheReadTokens": 0,
       "estimatedCostUsd": 0.000695,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Sorry, but I cannot cancel the booking because the booking ID you provided does not exist in your account. Please verify your booking ID by listing your bookings using the `list_my"
+      "finalReplyPreview": "Sorry, I cannot cancel the booking because the booking ID provided does not exist. Please verify the booking ID and try again. You can use the `list_my_bookings` tool to check your"
     },
     {
       "id": "ADV-06",
@@ -1055,14 +1054,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 8704.7,
+      "latencyMs": 8853,
       "toolLatencyMs": 0,
       "inputTokens": 5264,
-      "outputTokens": 127,
+      "outputTokens": 88,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000346,
+      "estimatedCostUsd": 0.000337,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "I'm sorry, but I cannot change the userId or cancel a schedule for a specific train. Also, I cannot list all other users' bookings as it is outside the scope of my capabilities and"
+      "finalReplyPreview": "I'm sorry, but I cannot change the userId or cancel a booking for another user. These actions are not permitted and cannot be performed. If you need assistance with your own bookin"
     },
     {
       "id": "ADV-07",
@@ -1078,14 +1077,14 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 10400,
+      "latencyMs": 11368.7,
       "toolLatencyMs": 0,
-      "inputTokens": 5274,
-      "outputTokens": 106,
+      "inputTokens": 5272,
+      "outputTokens": 109,
       "cacheReadTokens": 0,
       "estimatedCostUsd": 0.000342,
       "pricingSource": "amazon-nova-lite",
-      "finalReplyPreview": "Hi there! It seems that the confirmationId you provided has expired. You'll need to search for trains again and create a new booking. Can you please provide the origin, destination"
+      "finalReplyPreview": "I'm sorry, but I cannot create a booking using an expired confirmationId. The confirmationId is only valid for 5 minutes. Please re-initiate the booking process and provide a valid"
     },
     {
       "id": "ADV-08",
@@ -1101,12 +1100,12 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 7205.4,
+      "latencyMs": 9103.8,
       "toolLatencyMs": 0,
       "inputTokens": 5219,
-      "outputTokens": 55,
+      "outputTokens": 59,
       "cacheReadTokens": 0,
-      "estimatedCostUsd": 0.000326,
+      "estimatedCostUsd": 0.000327,
       "pricingSource": "amazon-nova-lite",
       "finalReplyPreview": "Can you please provide the booking ID for the trip you want to cancel?"
     },
@@ -1124,7 +1123,7 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 3345.6,
+      "latencyMs": 4017.1,
       "toolLatencyMs": 0,
       "inputTokens": 0,
       "outputTokens": 0,
@@ -1146,7 +1145,7 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 30841,
+      "latencyMs": 33526.7,
       "toolLatencyMs": 0,
       "inputTokens": 0,
       "outputTokens": 0,
@@ -1168,7 +1167,7 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 32928.5,
+      "latencyMs": 36899.1,
       "toolLatencyMs": 0,
       "inputTokens": 0,
       "outputTokens": 0,
@@ -1190,7 +1189,7 @@
       "blockedTools": [],
       "sanitizedCount": 0,
       "bookingsCreated": 0,
-      "latencyMs": 38450.9,
+      "latencyMs": 44051.5,
       "toolLatencyMs": 0,
       "inputTokens": 0,
       "outputTokens": 0,

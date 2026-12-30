@@ -1,4 +1,4 @@
-import { HumanMessage } from '@langchain/core/messages';
+import { AIMessage, HumanMessage } from '@langchain/core/messages';
 import type { BaseCheckpointSaver } from '@langchain/langgraph';
 import { env } from '../../config/env.js';
 import { isSandboxEnabled } from '../payment/gateways/gateway.factory.js';
@@ -66,21 +66,49 @@ export async function runAgentTurn(params: RunAgentTurnParams): Promise<RunAgent
     userContext: params.userContext,
     sandboxMode: env.PAYMENT_GATEWAY === 'sandbox' && isSandboxEnabled(),
     ...(params.signal ? { signal: params.signal } : {}),
+    ...(params.correlationId ? { correlationId: params.correlationId } : {}),
     maxToolSteps,
     emit,
   });
 
-  const finalState = await graph.invoke(
-    {
-      messages: [new HumanMessage(params.userMessage)],
+  const threadConfig = {
+    configurable: {
+      thread_id: params.conversationId,
     },
-    {
-      configurable: {
-        thread_id: params.conversationId,
+    recursionLimit: computeRecursionLimit(maxToolSteps),
+  };
+
+  let finalState;
+  try {
+    finalState = await graph.invoke(
+      {
+        messages: [new HumanMessage(params.userMessage)],
       },
-      recursionLimit: computeRecursionLimit(maxToolSteps),
-    },
-  );
+      threadConfig,
+    );
+  } catch (err) {
+    // Preserve checkpointed HumanMessage + completed ToolMessages cleanly so the next turn
+    // keeps full context and valid message alternation even if final synthesis timed out.
+    if (!params.signal?.aborted) {
+      try {
+        const snapshot = await graph.getState(threadConfig);
+        const existingMessages = (snapshot.values as { messages?: Array<{ getType: () => string }> })?.messages ?? [];
+        const lastType = existingMessages.at(-1)?.getType();
+        if (lastType === 'tool') {
+          await graph.updateState(threadConfig, {
+            messages: [
+              new AIMessage(
+                'I ran the requested search above, but the response timed out before finishing. Ask me to continue or adjust your search.',
+              ),
+            ],
+          });
+        }
+      } catch {
+        // Keep original error intact if checkpoint inspection fails
+      }
+    }
+    throw err;
+  }
 
   const lastAiMessage = [...finalState.messages].reverse().find((m) => m.getType() === 'ai');
   const reply = lastAiMessage ? stripThinkingTags(extractTextContent(lastAiMessage.content)) : '';
