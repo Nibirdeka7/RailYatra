@@ -16,17 +16,18 @@
 ![Zod](https://img.shields.io/badge/Zod_v4-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)
 
-**Rail Yatra** is an AI-native railway booking platform built for English and Hinglish travel workflows. Search trains with typo-tolerant station lookup, inspect live segment-aware berths, and book either through the built-in **LangGraph.js + AWS Bedrock** booking assistant (/assistant and Cmd+K drawer) or directly from external AI clients (**Claude.ai**, **Cursor**, **MCP Inspector**) over a stateless **MCP v2 (2026-07-28)** server. Every conversational and MCP mutation is enforced by deterministic code-level guardrails and a TypeScript modular monolith backed by PostgreSQL ACID segment locks.
+**Rail Yatra** is an AI-native railway booking platform built for English and Hinglish travel workflows. Search trains with typo-tolerant station lookup, inspect live segment-aware berths, and book either through the built-in **LangGraph.js + AWS Bedrock** booking assistant (/assistant and Cmd+K drawer) or directly from external AI clients (**Claude.ai**, **Cursor**, **MCP Inspector**) over a stateless **MCP v2** server. Every conversational and MCP mutation is enforced by deterministic code-level guardrails and a TypeScript modular monolith backed by PostgreSQL ACID segment locks.
 
 ---
 
 ## Product Preview
 
+![Rail Yatra end-to-end walkthrough](docs/assets/demo_video.mp4)
+
 ![Rail Yatra Assistant Preview](docs/assets/preview-assistant.png)
 
 *Booking Assistant handling a multi-step booking request with a collapsed 5-tool sanitized trace pill, structured itinerary summary for Howrah Rajdhani Express (12301), inline preview card with senior berth suggestions and countdown, Confirm and hold seats action, and per-turn token and latency caption.*
 
-Watch the end-to-end walkthrough: [demo.gif](docs/assets/demo.gif)
 
 ---
 

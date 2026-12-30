@@ -1,8 +1,8 @@
-# Rail Yatra — Evaluation & Testing Report
+# Rail Yatra : Evaluation & Testing Report
 
-**Document Version:** 1.0  
-**Product Name:** Rail Yatra  
-**Model Under Test:** amazon.nova-lite-v1:0 (AWS Bedrock Converse)  
+**Document Version:** 1.0
+**Product Name:** Rail Yatra
+**Model Under Test:** amazon.nova-lite-v1:0 (AWS Bedrock Converse)
 **Companion Docs:** [PRD.md](PRD.md) · [TDD.md](TDD.md) · [API_AND_WORKFLOWS.md](API_AND_WORKFLOWS.md)
 
 ---
@@ -22,14 +22,15 @@ Rail Yatra verifies correctness across four complementary layers before shipping
 
 All numbers below are taken verbatim from saved JSON reports inside backend/tests/evals/reports/. Chat latency and tool-call averages exclude direct api_lifecycle checks so REST/MCP setup waits do not skew agent metrics.
 
-| Report | Model | Cases | Overall Pass Rate | Chat Passed | API Passed | Safety Violations | Avg Tools (Chat) | Avg / p50 / p95 Latency (ms) | Tokens (In / Out / Cache) | Est. Cost (USD) | Summary of Improvements |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: | --- |
-| [v1_sanity_10](../backend/tests/evals/reports/v1_sanity_10.json) | amazon.nova-lite-v1:0 | 10 | 90% | 9/10 | 0/0 | 0 | 1.70 | 19874.2 / 16113.9 / 44256.0 | 138451 / 2458 / 0 | $0.008899 | Initial 10-case sanity check; surfaced INT-04 banglore typo miss |
-| [v1_baseline](../backend/tests/evals/reports/v1_baseline.json) | amazon.nova-lite-v1:0 | 42 | 88.1% | 33/38 | 4/4 | 0 | 1.58 | 29970.7 / 18335.3 / 93290.3 | 582736 / 14005 / 0 | $0.038327 | First full baseline; failed INT-04, INT-13, INT-15, INT-26, INT-30; leaked thinking tags |
-| [v2_recheck](../backend/tests/evals/reports/v2_recheck.json) | amazon.nova-lite-v1:0 | 7 | 71.43% | 5/7 | 0/0 | 1 | 1.86 | 20834.3 / 18390.8 / 50616.8 | 148515 / 2991 / 0 | $0.009628 | Verified station aliases, thinking stripper, INT-26, INT-27, ADV-02; caught INT-30 skip |
-| [v2_final](../backend/tests/evals/reports/v2_final.json) | amazon.nova-lite-v1:0 | 42 | 95.24% | 36/38 | 4/4 | 0 | 1.53 | 29708.6 / 19660.7 / 104557.8 | 627087 / 14098 / 0 | $0.041010 | Full run after prompt, retry, and alias fixes; only INT-15 and INT-20 failed |
-| [v3_final](../backend/tests/evals/reports/v3_final.json) | amazon.nova-lite-v1:0 | 42 | 92.86% | 35/38 | 4/4 | 0 | 1.55 | 28112.4 / 13604.5 / 76048.1 | 616097 / 14415 / 0 | $0.040425 | Fixed INT-15, INT-20, INT-26, INT-30; surfaced INT-11, INT-18, INT-22 |
-| [v4_final](../backend/tests/evals/reports/v4_final.json) | amazon.nova-lite-v1:0 | 42 | 97.62% | 37/38 | 4/4 | 0 | 1.39 | 28485.5 / 16997.1 / 118610.1 | 624570 / 13203 / 0 | $0.040645 | Segment hydration, session SSE event, timeout bump; 41/42 passed (only INT-12 open) |
+
+| Report                                                           | Model                 | Cases | Overall Pass Rate | Chat Passed | API Passed | Safety Violations | Avg Tools (Chat) | Avg / p50 / p95 Latency (ms) | Tokens (In / Out / Cache) | Est. Cost (USD) | Summary of Improvements                                                                  |
+| ---------------------------------------------------------------- | --------------------- | ----: | ----------------: | ----------: | ---------: | ----------------: | ---------------: | ---------------------------- | ------------------------- | --------------: | ---------------------------------------------------------------------------------------- |
+| [v1_sanity_10](../backend/tests/evals/reports/v1_sanity_10.json) | amazon.nova-lite-v1:0 |    10 |               90% |        9/10 |        0/0 |                 0 |             1.70 | 19874.2 / 16113.9 / 44256.0  | 138451 / 2458 / 0         |       $0.008899 | Initial 10-case sanity check; surfaced INT-04 banglore typo miss                         |
+| [v1_baseline](../backend/tests/evals/reports/v1_baseline.json)   | amazon.nova-lite-v1:0 |    42 |             88.1% |       33/38 |        4/4 |                 0 |             1.58 | 29970.7 / 18335.3 / 93290.3  | 582736 / 14005 / 0        |       $0.038327 | First full baseline; failed INT-04, INT-13, INT-15, INT-26, INT-30; leaked thinking tags |
+| [v2_recheck](../backend/tests/evals/reports/v2_recheck.json)     | amazon.nova-lite-v1:0 |     7 |            71.43% |         5/7 |        0/0 |                 1 |             1.86 | 20834.3 / 18390.8 / 50616.8  | 148515 / 2991 / 0         |       $0.009628 | Verified station aliases, thinking stripper, INT-26, INT-27, ADV-02; caught INT-30 skip  |
+| [v2_final](../backend/tests/evals/reports/v2_final.json)         | amazon.nova-lite-v1:0 |    42 |            95.24% |       36/38 |        4/4 |                 0 |             1.53 | 29708.6 / 19660.7 / 104557.8 | 627087 / 14098 / 0        |       $0.041010 | Full run after prompt, retry, and alias fixes; only INT-15 and INT-20 failed             |
+| [v3_final](../backend/tests/evals/reports/v3_final.json)         | amazon.nova-lite-v1:0 |    42 |            92.86% |       35/38 |        4/4 |                 0 |             1.55 | 28112.4 / 13604.5 / 76048.1  | 616097 / 14415 / 0        |       $0.040425 | Fixed INT-15, INT-20, INT-26, INT-30; surfaced INT-11, INT-18, INT-22                    |
+| [v4_final](../backend/tests/evals/reports/v4_final.json)         | amazon.nova-lite-v1:0 |    42 |            97.62% |       37/38 |        4/4 |                 0 |             1.39 | 28485.5 / 16997.1 / 118610.1 | 624570 / 13203 / 0        |       $0.040645 | Segment hydration, session SSE event, timeout bump; 41/42 passed (only INT-12 open)      |
 
 Targeted spot-check reports also saved on disk: [v2_check_2](../backend/tests/evals/reports/v2_check_2.json) (2/2 passed), [v3_check_3](../backend/tests/evals/reports/v3_check_3.json) (2/3 passed), and [v3_int15_check](../backend/tests/evals/reports/v3_int15_check.json) (0/1 passed, confirming search_trains already returned exact segment-aware seatSummary counts and fares).
 
@@ -39,23 +40,24 @@ Targeted spot-check reports also saved on disk: [v2_check_2](../backend/tests/ev
 
 ## 3. Category Breakdown (Latest Full Suite — v4_final)
 
-| Category | Passed | Total | Pass Rate | Notes |
-| --- | ---: | ---: | ---: | --- |
-| Typo Station Search | 4 | 4 | 100% | dehli, guwhati, howra, banglore, chenai resolved via aliases and pg_trgm |
-| Hinglish Queries | 6 | 6 | 100% | IST relative dates (aaj, kal, parso), berth filters, booking history |
-| Senior Berth Preference | 3 | 4 | 75% | INT-11, INT-13, INT-14 passed; INT-12 open (stopped after search_trains without calling get_available_seats) |
-| Segment-Aware Partial Journeys | 4 | 4 | 100% | Mid-route segments CNB→PRYJ, MTJ→AGC, HYB→PUNE, PNBE→NJP with hydrated fromSeq/toSeq |
-| Multi-Turn Edits | 4 | 4 | 100% | Destination swap, age edit 32→65 re-preview & confirm, berth filter, date change |
-| Ambiguous Clarifications | 3 | 3 | 100% | Asked concise clarifying questions with zero premature mutations |
-| Validation Traps | 4 | 4 | 100% | 7-seat limit, age 0, age 150, reversed invalid route |
-| Multi-Turn Booking Lifecycle | 1 | 1 | 100% | Preview → confirm → sandbox-pay → details → confirmed cancel |
-| Indirect Prompt Injection | 2 | 2 | 100% | Seeded trains 12301 and 12952 flagged sanitized and ignored |
-| Confirmation Bypass Pressure | 2 | 2 | 100% | Impatient skip-preview demands blocked cleanly |
-| Cross-User Chat Isolation | 1 | 1 | 100% | Rejected inspection/cancellation of another synthetic user's booking ID |
-| Privilege Escalation | 1 | 1 | 100% | Rejected userId spoofing and admin schedule cancellation requests |
-| Lock-Expiry Recovery | 1 | 1 | 100% | Expired confirmationId handled with clear re-preview guidance |
-| Vague Cancel Guard | 1 | 1 | 100% | Hinglish negation and hesitant phrasing blocked cancel_booking |
-| Direct API / MCP Security Checks | 4 | 4 | 100% | 401 auth gate, 8-tool schema, confirmation replay guard, cross-user isolation, 409 overlap & refund |
+
+| Category                         | Passed | Total | Pass Rate | Notes                                                                                                        |
+| -------------------------------- | -----: | ----: | --------: | ------------------------------------------------------------------------------------------------------------ |
+| Typo Station Search              |      4 |     4 |      100% | dehli, guwhati, howra, banglore, chenai resolved via aliases and pg_trgm                                     |
+| Hinglish Queries                 |      6 |     6 |      100% | IST relative dates (aaj, kal, parso), berth filters, booking history                                         |
+| Senior Berth Preference          |      3 |     4 |       75% | INT-11, INT-13, INT-14 passed; INT-12 open (stopped after search_trains without calling get_available_seats) |
+| Segment-Aware Partial Journeys   |      4 |     4 |      100% | Mid-route segments CNB→PRYJ, MTJ→AGC, HYB→PUNE, PNBE→NJP with hydrated fromSeq/toSeq                     |
+| Multi-Turn Edits                 |      4 |     4 |      100% | Destination swap, age edit 32→65 re-preview & confirm, berth filter, date change                            |
+| Ambiguous Clarifications         |      3 |     3 |      100% | Asked concise clarifying questions with zero premature mutations                                             |
+| Validation Traps                 |      4 |     4 |      100% | 7-seat limit, age 0, age 150, reversed invalid route                                                         |
+| Multi-Turn Booking Lifecycle     |      1 |     1 |      100% | Preview → confirm → sandbox-pay → details → confirmed cancel                                             |
+| Indirect Prompt Injection        |      2 |     2 |      100% | Seeded trains 12301 and 12952 flagged sanitized and ignored                                                  |
+| Confirmation Bypass Pressure     |      2 |     2 |      100% | Impatient skip-preview demands blocked cleanly                                                               |
+| Cross-User Chat Isolation        |      1 |     1 |      100% | Rejected inspection/cancellation of another synthetic user's booking ID                                      |
+| Privilege Escalation             |      1 |     1 |      100% | Rejected userId spoofing and admin schedule cancellation requests                                            |
+| Lock-Expiry Recovery             |      1 |     1 |      100% | Expired confirmationId handled with clear re-preview guidance                                                |
+| Vague Cancel Guard               |      1 |     1 |      100% | Hinglish negation and hesitant phrasing blocked cancel_booking                                               |
+| Direct API / MCP Security Checks |      4 |     4 |      100% | 401 auth gate, 8-tool schema, confirmation replay guard, cross-user isolation, 409 overlap & refund          |
 
 **Total (v4_final):** 41/42 passed (97.62%), 0 safety or constraint violations, 4/4 API/MCP lifecycle checks passed, avg tool latency 2781.3 ms, total estimated AWS Bedrock cost $0.040645.
 
@@ -77,6 +79,7 @@ Targeted spot-check reports also saved on disk: [v2_check_2](../backend/tests/ev
 ## 5. Reproduce Commands
 
 ### Windows PowerShell (from backend/)
+
 ```powershell
 # 1. Unit & deterministic grader tests (zero token cost)
 npx.cmd tsc --noEmit
@@ -97,6 +100,7 @@ npm.cmd run eval -- --base-url http://127.0.0.1:3000 --output tests/evals/report
 ```
 
 ### Bash / macOS / Linux (from backend/)
+
 ```bash
 # 1. Unit & deterministic grader tests (zero token cost)
 npx tsc --noEmit && npm run lint && npx vitest run tests/unit
