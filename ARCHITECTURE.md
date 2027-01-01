@@ -23,14 +23,14 @@ rail-genie/
 │   │   ├── mcp/              # Stateless 2026-07-28 MCP server + 8 thin tool adapters
 │   │   ├── db/               # Prisma client factory, seed scripts
 │   │   └── types/            # Express Request type augmentations
-│   ├── prisma/               # schema.prisma + migrations/ (initialized in Prompt 2)
+│   ├── prisma/               # schema.prisma + migrations
 │   ├── tests/                # unit/, integration/, concurrency/, evals/
 │   ├── .env.example
 │   ├── tsconfig.json
 │   ├── eslint.config.js
 │   ├── .prettierrc
 │   └── package.json
-└── frontend/                 # React + TypeScript + Vite + Tailwind CSS + Zustand (Prompt 7)
+└── frontend/                 # React + TypeScript + Vite + Tailwind CSS + Zustand 
     └── .env.example
 ```
 
@@ -68,8 +68,8 @@ Every domain module under `backend/src/modules/<module>/` follows a strict unidi
 - Never hardcode fallback JWT secrets, HMAC secrets, webhook secrets, or API keys in source code.
 - `backend/src/config/env.ts` validates every environment variable with `zod/v4` at startup and fails fast on invalid or unsafe configurations (e.g., sandbox payments or eval routes enabled in production).
 
-### 6. Explicit Prisma ORM 7 Pinning
-- Always pin Prisma ORM 7 packages explicitly when installing in Prompt 2:
+### 6. Explicit Prisma ORM 7 
+- Always pin Prisma ORM 7 packages explicitly when installing:
   ```bash
   npm install prisma@7 @prisma/client@7 @prisma/adapter-pg@7
   ```
